@@ -1505,6 +1505,8 @@
     { appendArr: { p: "days.0.folds", key: "title", items: [DEFAULT.days[0].folds[1]] } }
   ]}, { id: "2026-11-29-nattmal-warn", ops: [
     { optionFromDefault: { title: "🥾 체크인 전 산책 · Nattmålsfjellet (297m)", keys: ["items", "folds"] } }
+  ]}, { id: "2026-11-29-coast-road", ops: [
+    { copyDefault: ["days.4.items", "days.4.folds"] }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1858,7 +1860,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.n2";
+  var APP_VERSION = "2026-11-29.r1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
