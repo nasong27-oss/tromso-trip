@@ -5,6 +5,64 @@
      상태
      ========================================================= */
   var DEFAULT = clone(window.TRIP);   // data.js 원본 (첫 저장 시 이력에 보관)
+
+  /* ---------- 글 속 장소 · 사이트 이름에 링크 씌우기 ----------
+     [이름](map:검색어) = 구글맵 · [이름](https://…) = 사이트. 각 글에서 처음 한 번만, 이미 링크된 곳은 건드리지 않음.
+     이동 버튼이 있는 일정 줄(tab), 자체 지도가 있는 식당 카드(map)는 제외 */
+  var LINKS = [
+    ["vegvesen.no → Trafikkmeldinger 지도", "https://www.vegvesen.no/trafikk/"], ["vegvesen.no", "https://www.vegvesen.no/trafikk/"],
+    ["varsom.no", "https://www.varsom.no/en/"], ["yr.no", "https://www.yr.no/en/forecast/daily-table/1-305409/Norway/Troms/Troms%C3%B8/Troms%C3%B8"],
+    ["fjellheisen.no", "https://fjellheisen.no/engelsk"], ["EasyPark", "https://www.easypark.com/"], ["Tromsø Parkering", "https://www.tromsoparkering.no/"],
+    ["PlugShare", "https://www.plugshare.com/"],
+    ["① 남쪽 · Fv862 도로변", "map:69.670866,18.620501"], ["② 북쪽 · Ersfjordbotn 축구장 (Blåmann idrettspark)", "map:69.696659,18.630710"],
+    ["Arctic Cathedral", "map:Ishavskatedralen Tromsø"], ["북극 대성당", "map:Ishavskatedralen Tromsø"],
+    ["Fjellheisen 케이블카", "map:Fjellheisen Tromsø"], ["Fjellheisen", "map:Fjellheisen Tromsø"], ["Fjellstua", "map:Fjellstua Fjellheisen Tromsø"],
+    ["Polar Museum", "map:Polarmuseet Tromsø"], ["Polaria", "map:Polaria Tromsø"], ["Mack Brewery", "map:Mack Brewery Tromsø"], ["Ølhallen", "map:Ølhallen Storgata 4 Tromsø"],
+    ["Solstrandvegen 30", "map:Solstrandvegen 30 Tromsø"], ["Breivikeidet 페리 선착장", "map:Breivikeidet ferjekai"], ["Lyngen 알프스", "map:Lyngen Alps"],
+    ["Prestvannet", "map:Prestvannet Tromsø"], ["Sydspissen", "map:Sydspissen Tromsø"], ["Tromsdalstinden", "map:Tromsdalstinden"],
+    ["Bryggejentene", "map:Bryggejentene Ersfjordbotn"], ["Ersfjordbotn", "map:Ersfjordbotn"], ["Ersfjorden", "map:Ersfjorden"],
+    ["Grøtfjord", "map:Grøtfjord Kvaløya"], ["Tromvik", "map:Tromvik"], ["Kattfjordeidet", "map:Kattfjordeidet"], ["Rekvik", "map:Rekvik"],
+    ["Kaldfjord", "map:Kaldfjord Kvaløya"], ["Hillesøy", "map:Hillesøy"], ["Brensholmen", "map:Brensholmen"],
+    ["Sommarøy 대교", "map:Sommarøy bru"], ["Sommarøy", "map:Sommarøy"], ["Greholtvegen", "map:Greholtvegen bus stop Tromsø"],
+    ["Joker Storgatbakken", "map:Joker Storgatbakken Tromsø"], ["Joker Dramsveien", "map:Joker Dramsveien Tromsø"], ["Circle K Breivika", "map:Circle K Breivika Tromsø"],
+    ["Strandtorget", "map:Strandtorget Tromsø"], ["Traasdahl 급속충전", "map:Traasdahl Tromsø"], ["Jekta 쇼핑몰", "map:Jekta Storsenter Tromsø"],
+    ["Inkognitogata 3, Oslo", "map:Embassy of the Republic of Korea Oslo"], ["네르스트란다 쇼핑센터", "map:Nerstranda Tromsø"], ["Tromsø Bridge", "map:Tromsøbrua"],
+    ["Emma's Dream Kitchen", "map:Emmas Drømmekjøkken Tromsø"], ["Smørtorget", "map"], ["Raketten", "map:Raketten Tromsø"], ["Risø", "map"],
+    ["Fiskekompaniet", "map"], ["Bardus Bistro", "map"], ["Full Steam", "map"], ["Mathallen", "map"], ["Burgr", "map"], ["Yonas", "map"],
+    ["Domkirke", "map:Tromsø Domkirke"]
+  ];
+  var LINK_KEYS = { text: 1, desc: 1, warn: 1, v: 1 };
+  function linkifyStr(s) {
+    if (typeof s !== "string" || /^https?:\/\//.test(s) || /\.(jpe?g|png|webp|gif|svg)$/i.test(s)) return s;
+    LINKS.forEach(function (L) {
+      var labels = [], m, re = /\[([^\]]*)\]\(/g;
+      while ((m = re.exec(s))) labels.push(m[1]);
+      if (labels.some(function (x) { return x.indexOf(L[0]) >= 0; })) return;   // 이미 링크됨
+      var parts = s.split(/(\[[^\]]*\]\([^)]*\))/);
+      for (var i = 0; i < parts.length; i += 2) {
+        var k = parts[i].indexOf(L[0]);
+        if (k < 0) continue;
+        var before = parts[i].slice(0, k), after = parts[i].slice(k + L[0].length);
+        if (/[A-Za-zÆØÅæøå]$/.test(before) || /^[A-Za-zÆØÅæøå]/.test(after)) continue;  // 단어 일부는 제외
+        parts[i] = before + "[" + L[0] + "](" + L[1] + ")" + after;
+        s = parts.join("");
+        return;
+      }
+    });
+    return s;
+  }
+  function linkifyDoc(o) {
+    (function walk(v) {
+      if (Array.isArray(v)) { v.forEach(function (x, i) { if (typeof x === "string") v[i] = linkifyStr(x); else walk(x); }); return; }
+      if (!v || typeof v !== "object" || v.tab || v.map || v.href || v.cta) return;
+      Object.keys(v).forEach(function (k) {
+        if (typeof v[k] === "string") { if (LINK_KEYS[k]) v[k] = linkifyStr(v[k]); }
+        else walk(v[k]);
+      });
+    })(o);
+    return o;
+  }
+  linkifyDoc(DEFAULT);
   var DOC = clone(window.TRIP);       // 화면에 보이는 현재 내용
   var VERSION = null;                 // 서버에 저장된 최신 버전 id
   var WORK = null;                    // 편집 중인 사본
@@ -44,6 +102,7 @@
   function md(s) {
     return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/\[([^\]]+)\]\(map(?::([^)]+))?\)/g, function (m, label, q) { return mapLink(label, q); })
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, function (m, label, url) { return '<a class="maplink" href="' + url + '" target="_blank" rel="noopener">' + label + "</a>"; })
       .replace(/\[([^\]]+)\]\(#([a-z0-9]+)(?:\?([^)]+))?\)/g, function (m, label, tab, find) {
         return '<a class="tablink" href="#' + tab + '"' + (find ? ' data-find="' + find + '"' : "") + ">" + label + " ›</a>";
       });
@@ -435,7 +494,7 @@
     im.places.forEach(function (pl, i) {
       var q = p + ".places." + i;
       if (pl.cat !== last) { h += '<tr class="places-cat"><th colspan="2">' + E(q + ".cat", { plain: true }) + "</th></tr>"; last = pl.cat; }
-      h += '<tr><td class="pl-name"><b>' + E(q + ".name", { plain: true }) + "</b>" + (pl.sub ? "<small>" + E(q + ".sub", { plain: true }) + "</small>" : "") + "</td>" +
+      h += '<tr><td class="pl-name"><b>' + (editing ? E(q + ".name", { plain: true }) : mapLink(esc(pl.name), (pl.sub || pl.name) + " Tromsø")) + "</b>" + (pl.sub ? "<small>" + E(q + ".sub", { plain: true }) + "</small>" : "") + "</td>" +
         '<td class="pl-desc">' + E(q + ".desc", { plain: true }) + "</td></tr>";
     });
     return h + "</tbody></table>";
@@ -517,7 +576,7 @@
         }
         h += '<div class="pick-body"><h4>' + E(ip + ".name", { plain: true }) +
           ((it.time || editing) ? ' <span class="pick-time">' + E(ip + ".time", { plain: true, ph: "소요 시간" }) + "</span>" : "") + "</h4>" +
-          "<p>" + E(ip + ".desc", { plain: true }) + "</p>" +
+          "<p>" + E(ip + ".desc") + "</p>" +
           (it.link && !editing ? '<a class="muted-link" href="' + esc(it.link.href) + '" target="_blank" rel="noopener">' + esc(it.link.label) + " ↗</a>" : "") +
           "</div></article>";
       });
@@ -526,7 +585,7 @@
     h += '<section class="block"><p class="stars">★★★<span>★★</span></p><h3 class="block-h big">그 밖에</h3><dl class="extras">' +
       P.extras.map(function (_, i) {
         var ep = "picks.extras." + i;
-        return "<div><dt>" + E(ep + ".k", { plain: true }) + del(ep) + "</dt><dd>" + E(ep + ".v", { plain: true }) + "</dd></div>";
+        return "<div><dt>" + E(ep + ".k", { plain: true }) + del(ep) + "</dt><dd>" + E(ep + ".v") + "</dd></div>";
       }).join("") + "</dl>" + add("picks.extras", "extra", "추가") + "</section>";
     h += '<aside class="callout info"><p class="callout-h">한 줄 정리</p><p>' + E("picks.summary", { plain: true }) + "</p></aside>";
     h += '<p class="note">사진: Wikimedia Commons (CC BY / CC BY-SA) — 사진을 누르면 원본 및 작가 정보로 이동</p>';
@@ -1567,6 +1626,8 @@
   ]}, { id: "2026-11-29-airport-0800", ops: [
     { copyDefault: ["days.8.items", "stay3.sections"] },
     { listItemFromDefault: { p: "checklist", id: "taxi11" } }
+  ]}, { id: "2026-11-29-linkify-1", ops: [
+    { linkify: true }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1578,6 +1639,7 @@
       if (doc._patches.indexOf(patch.id) >= 0) return;
       patch.ops.forEach(function (op) {
         try {
+          if (op.linkify) { linkifyDoc(doc); return; }
           if (op.listItemFromDefault) {
             var lp = op.listItemFromDefault, cur = getPath(doc, lp.p), def = getPath(DEFAULT, lp.p);
             var di = def && def.filter(function (x) { return x.id === lp.id; })[0];
@@ -1926,7 +1988,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.t1";
+  var APP_VERSION = "2026-11-29.k1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
