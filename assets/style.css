@@ -132,9 +132,12 @@ strong { font-weight: 650; }
 .tabs { position: relative; background: var(--paper); border-bottom: 1px solid var(--line); }
 .tabs-inner { max-width: 760px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .tabs-inner::-webkit-scrollbar { display: none; }
-.tabs a { flex: 0 0 auto; padding: 14px 10px 12px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs a { position: relative; flex: 0 0 auto; padding: 14px 10px 14px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .tabs a:hover { color: var(--ink); }
-.tabs a.on { color: var(--ink); font-weight: 650; border-bottom-color: var(--ink); }
+.tabs a.on { color: var(--ink); font-weight: 650; }
+/* 선택 밑줄은 글자(아이콘) 폭에 딱 맞게 */
+.tabs a.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
+.tabs a.tab-home.on::after { left: 13px; }
 
 /* ============ layout blocks ============ */
 main { padding-top: 8px; padding-bottom: 40px; outline: none; }
