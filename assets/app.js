@@ -1543,7 +1543,7 @@
     { copyDefault: ["eat.holiday"] },
     { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["folds"] } },
     { optionFromDefault: { title: "🥾 체크인 전 산책 · Nattmålsfjellet (297m)", keys: ["folds"] } }
-  ]}, { id: "2026-11-29-holiday-eat-3", ops: [
+  ]}, { id: "2026-11-29-holiday-eat-4", ops: [
     { copyDefault: ["eat.holiday"] }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
@@ -1898,7 +1898,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.h3";
+  var APP_VERSION = "2026-11-29.h4";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

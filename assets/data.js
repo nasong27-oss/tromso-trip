@@ -401,13 +401,12 @@ window.TRIP = {
       ]
     },
     "holiday": {
-          "h": "연휴에 문 여는 곳",
+          "h": "연휴에 문 여는 곳 (12월 중순 이후 직접 확인 필요)",
           "list": [
                 "**12/25 (금 · 크리스마스)** — Clarion The Edge 크리스마스 뷔페 17–22 (예약 · 선결제) ✓ · Full Steam 11–22 · Bread & Wine 15–22 · Casa Inferno 16–22 · Yonas 11–22 · Pastafabrikken · 정상 카페 Fjellstua 10–23:30 · 마트 Joker Storgatbakken 10–23",
                 "**12/26 (토 · 박싱데이)** — 다시 문 여는 곳이 많은 날 · Arctandria 16–22 · Skarven Grill 15:30–22 / Pub 11–01 · Full Steam 11–22 · Dragøy Kystens Mathus 12–17 · Skirri · Bread & Wine 15–22 · Casa Inferno 16–22 · Yonas 11–22 · Egon Sentrum 11–24 · Helmersen 10–23:30 · Backstube(베이커리) 09–16 · Sumo 휴무 ✓",
                 "**12/27 (일)** — Sumo Vervet 13–22 ✓ · Bread & Wine 13–22 · Pastafabrikken 14–22 · Walter & Leonard 15–22 · Suvi 15–21 · Ølhallen 13시~ · Burgr · Yonas · Casa Inferno · Egon Sentrum · 카페 Smørtorget · Kaffebønna · Svermeri",
                 "**12/31 (목 · 새해 전야)** — Clarion The Edge 새해 전야 뷔페 17–22 (예약) ✓ · Full Steam 11–22 · Hildr 18시 1부 (예약) · Dragøy Kystens Mathus 11–17 · Casa Inferno 16–22 · Yonas 11–18 · 정상 카페는 16시쯤 일찍 닫은 사례 · Sumo 휴무 ✓",
-                "**1/1 (금 · 새해 첫날)** — Sumo Vervet 15–22 ✓ · Full Steam 11–22 · Bread & Wine 15–22 · Hildr 16–21 · Casa Inferno 16–22 · Egon Sentrum 11–24 · Backstube 09–17",
                 "⚠️ **✓ = 2026년 공식 확인**, 나머지는 **작년 연휴 영업** (지역 신문 Nordlys 목록 · 피클 정리) — 2026년 시간은 12월 중순에 정해져요, 가기 전 · 예약할 때 꼭 확인 · 주방은 보통 마감 1시간 전에 닫아요",
                 "작년엔 **1월까지 쉰 곳**: Smak · Mathallen · Emmas · Bryggejentene 등 (2024 기준) — 아래 목록의 이 식당들은 연말에 못 갈 수 있어요"
           ]
