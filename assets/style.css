@@ -137,7 +137,7 @@ strong { font-weight: 650; }
 .tabs a.on { color: var(--ink); font-weight: 650; }
 /* 선택 밑줄은 글자(아이콘) 폭에 딱 맞게 */
 .tabs a.on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
-.tabs a.tab-home.on::after { left: 4px; }
+.tabs a.tab-home.on::after { left: 7px; } /* 뾰족한 별 끝은 눈에 덜 보여 왼쪽 여유를 3px 줄여 시각 보정 */
 
 /* ============ layout blocks ============ */
 main { padding-top: 8px; padding-bottom: 40px; outline: none; }
