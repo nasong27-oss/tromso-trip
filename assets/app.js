@@ -40,7 +40,13 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
-  function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+  // **굵게** · [글자](#탭) 또는 [글자](#탭?찾을 제목) → 다른 탭(의 해당 제목)으로 이동하는 링크
+  function md(s) {
+    return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\(#([a-z0-9]+)(?:\?([^)]+))?\)/g, function (m, label, tab, find) {
+        return '<a class="tablink" href="#' + tab + '"' + (find ? ' data-find="' + find + '"' : "") + ">" + label + " ›</a>";
+      });
+  }
   function krw(n) { return "₩" + Math.round(n || 0).toLocaleString("ko-KR"); }
   function nok(n) { return Number(n || 0).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + " NOK"; }
   function wm(file, w) { return "https://commons.wikimedia.org/wiki/Special:FilePath/" + file + "?width=" + (w || 640); }
@@ -998,6 +1004,18 @@
     });
     wireMaps(app);
     renderBar();
+    if (pendingFind) {
+      // 다른 탭의 특정 제목으로 이동 (예: 식당 · 카페 › 연휴에 문 여는 곳)
+      var want = pendingFind; pendingFind = null;
+      var hit = [].slice.call(app.querySelectorAll("h2, h3, h4, .callout-h, .block-h, .fold-t")).filter(function (el) { return el.textContent.indexOf(want) >= 0; })[0];
+      if (hit) {
+        var top = hit.getBoundingClientRect().top + window.scrollY - (document.getElementById("topbar") ? document.getElementById("topbar").offsetHeight : 0) - 16;
+        var de = document.documentElement, pv = de.style.scrollBehavior;
+        de.style.scrollBehavior = "auto"; window.scrollTo(0, top); de.style.scrollBehavior = pv;
+        hit.classList.add("flash"); setTimeout(function () { hit.classList.remove("flash"); }, 1600);
+        return;
+      }
+    }
     if (scroll) {
       // 탭을 바꾸면 그 탭의 맨 위(접힌 상단 바로 아래)에서 시작
       // 새 탭은 맨 위에서 바로 시작 — 부드러운 스크롤 애니메이션 없이 순간 이동
@@ -1009,6 +1027,11 @@
       }
     }
   }
+  var pendingFind = null;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.tablink[data-find]");
+    if (a && !editing) pendingFind = a.getAttribute("data-find");
+  });
   window.addEventListener("hashchange", function () { render(true); });
 
   /* ---------- 좌우 스와이프로 탭 이동 (터치 기기) ----------
@@ -1512,6 +1535,8 @@
   ]}, { id: "2026-11-29-xmas-box-2", ops: [
     { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["items"] } },
     { copyDefault: ["packing", "stay3.sections"] }
+  ]}, { id: "2026-11-29-xmas-box-3", ops: [
+    { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["items"] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1865,7 +1890,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.x2";
+  var APP_VERSION = "2026-11-29.x3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

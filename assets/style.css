@@ -794,3 +794,8 @@ p.wxn-m { font-size: 12px; }
 .foot-off { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .foot-off[hidden] { display: none; }
 @media print { .foot-off { display: none !important; } }
+
+/* 다른 탭으로 가는 글 속 링크 */
+a.tablink { color: var(--info); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.flash { animation: flash 1.6s ease; border-radius: 6px; }
+@keyframes flash { 0%, 40% { background: #fff3b0; } 100% { background: transparent; } }
