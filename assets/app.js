@@ -76,7 +76,6 @@
   // 위 탭 줄. subs가 있으면 한 탭 안에서 작은 버튼으로 나눠 본다 (주소는 #stay1 · #eat 처럼 그대로)
   var TABS = [
     { id: "home", label: "일정·핵심 정보" },
-    { id: "map", label: "지도" },
     { id: "stay", label: "숙소", subs: ["stay1", "stay2", "stay3"] },
     { id: "aurora", label: "오로라 투어" },
     { id: "car", label: "렌터카" },
@@ -379,6 +378,8 @@
           '<span class="stay-area">' + E(p + ".area", { plain: true }) + "</span>", "stay-card");
       }).join("") + "</div></section>";
 
+    h += mapBody();
+
     h += '<section class="block"><p class="eyebrow">ITINERARY</p><h3 class="block-h big">일자별 일정</h3><ol class="days">';
     T.days.forEach(function (d, di) {
       var dt = new Date(d.date + "T12:00:00Z"), dp = "days." + di;
@@ -614,20 +615,20 @@
     { name: "후보 · 숙소 1 ↔ Breivikeidet 선착장 (12/26 또는 12/27)", color: "#0d9488", pts: [[69.6715376, 18.9654358], [69.6699174, 19.6500408]] }
   ];
 
-  function viewMap() {
-    var h = staticHead("MAP", "전체 지도", "숙소 3곳과 이동 경로를 한 장에");
-    h += '<div class="bigmap-wrap"><div id="bigmap" class="bigmap"><p class="bigmap-msg">지도를 불러오는 중…</p></div></div>';
-    h += '<section class="block"><h3 class="block-h">장소</h3><ul class="legend">' + MAP_POINTS.map(function (pt) {
+  // 전체 지도: 메인 탭의 접는 칸 안 (펼칠 때 지도를 불러옴)
+  function mapBody() {
+    var h = '<div class="bigmap-wrap"><div id="bigmap" class="bigmap"><p class="bigmap-msg">지도를 불러오는 중…</p></div></div>';
+    h += '<p class="fold-h">장소</p><ul class="legend">' + MAP_POINTS.map(function (pt) {
       return '<li><button type="button" class="legend-item" data-pt="' + pt.id + '"><span class="pin pin-' + pt.kind + '">' + esc(pt.n) + "</span>" +
         '<span class="legend-txt"><b>' + esc(pt.name) + "</b><small>" + esc(pt.sub) + "</small></span></button></li>";
-    }).join("") + "</ul></section>";
-    h += '<section class="block"><h3 class="block-h">이동 경로</h3><ul class="legend">' + MAP_ROUTES.map(function (r, i) {
+    }).join("") + "</ul>";
+    h += '<p class="fold-h">이동 경로</p><ul class="legend">' + MAP_ROUTES.map(function (r, i) {
       return '<li><button type="button" class="legend-item" data-route="' + i + '"><span class="route-sw" style="background:' + r.color + '"></span>' +
         '<span class="legend-txt"><b>' + esc(r.name) + "</b></span></button></li>";
-    }).join("") + '</ul><p class="note">지도는 OpenStreetMap · 경로는 OSRM 계산 결과예요. 계산이 안 되면 점선으로 표시돼요. 지도는 인터넷이 연결돼 있어야 보여요.</p></section>';
-    setTimeout(initBigMap, 0);
-    return h;
+    }).join("") + '</ul><p class="note">지도는 OpenStreetMap · 경로는 OSRM 계산 결과예요. 계산이 안 되면 점선으로 표시돼요. 지도는 인터넷이 연결돼 있어야 보여요.</p>';
+    return '<section class="block map-fold-block"><details class="fold bigfold" id="mapFold"><summary><span class="fold-t">🗺 전체 지도 · 숙소와 이동 경로</span><span class="fold-btn" aria-hidden="true"></span></summary>' + h + "</details></section>";
   }
+  function viewMap() { return viewHome(); }   // 예전 #map 주소 → 메인 탭 (지도 칸을 펼쳐 보여줌)
 
   var leafletLoading = null, bigMap = null, mapLayers = {};
   function loadLeaflet() {
@@ -710,6 +711,13 @@
       el.innerHTML = '<p class="bigmap-msg">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>';
     });
   }
+  app.addEventListener("toggle", function (e) {
+    if (e.target && e.target.id === "mapFold") mapOpen = e.target.open;
+    if (e.target && e.target.id === "mapFold" && e.target.open) {
+      if (bigMap && document.getElementById("bigmap") && document.getElementById("bigmap").querySelector(".leaflet-pane")) bigMap.invalidateSize();
+      else initBigMap();
+    }
+  }, true);
   app.addEventListener("click", function (e) {
     var it = e.target.closest(".legend-item");
     if (!it || !bigMap) return;
@@ -798,8 +806,14 @@
       return '<a href="#' + s + '"' + (s === id ? ' class="on" aria-current="page"' : "") + ">" + lab + "</a>";
     }).join("") + "</nav>";
   }
+  var mapOpen = false, mapJump = false;
   function current() {
     var id = (location.hash || "#home").slice(1);
+    if (id === "map") {   // 지도는 메인 탭 안으로 옮김 → 지도 칸을 펼쳐서 보여줌
+      mapOpen = true; mapJump = true;
+      try { history.replaceState(null, "", "#home"); } catch (e) { /* 무시 */ }
+      return "home";
+    }
     return VIEWS[id] ? id : "home";
   }
   /* ---------- 접히는 상단 ----------
@@ -1068,6 +1082,9 @@
     app.innerHTML = '<div class="view view-' + id + slide + '">' + subNav(id) + VIEWS[id]() + "</div>";
     renderWx();
     paintNights();
+    var mf = document.getElementById("mapFold");
+    if (mf && mapOpen) { mf.open = true; initBigMap(); }
+    if (mf && mapJump) { mapJump = false; scroll = false; setTimeout(function () { window.scrollTo(0, mf.getBoundingClientRect().top + window.scrollY - 70); }, 0); }
     var sl = tabsEl.scrollLeft; renderTabs(); tabsEl.scrollLeft = sl;
     tabsEl.querySelectorAll("a").forEach(function (a) {
       var on = a.getAttribute("data-tab") === groupOf(id);
@@ -2017,7 +2034,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.n1";
+  var APP_VERSION = "2026-11-29.m1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
