@@ -1564,6 +1564,9 @@
     { copyDefault: ["eat.holiday"] }
   ]}, { id: "2026-11-29-moxy-coop-3", ops: [
     { copyDefault: ["stay3.sections"] }
+  ]}, { id: "2026-11-29-airport-0800", ops: [
+    { copyDefault: ["days.8.items", "stay3.sections"] },
+    { listItemFromDefault: { p: "checklist", id: "taxi11" } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1575,6 +1578,12 @@
       if (doc._patches.indexOf(patch.id) >= 0) return;
       patch.ops.forEach(function (op) {
         try {
+          if (op.listItemFromDefault) {
+            var lp = op.listItemFromDefault, cur = getPath(doc, lp.p), def = getPath(DEFAULT, lp.p);
+            var di = def && def.filter(function (x) { return x.id === lp.id; })[0];
+            (cur || []).forEach(function (x, k) { if (x && x.id === lp.id && di) cur[k] = clone(di); });
+            return;
+          }
           if (op.copyDefault) {
             op.copyDefault.forEach(function (path) {
               var ks = path.split("."), src = DEFAULT, dst = doc;
@@ -1917,7 +1926,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.c3";
+  var APP_VERSION = "2026-11-29.t1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
