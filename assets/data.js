@@ -283,8 +283,8 @@ window.TRIP = {
         "드라이어 · 수건 있음 · 욕실 바닥 난방 (후기)"
       ]},
       { h: "주변 · 12/31", list: [
-        "**호텔 바로 옆 건물에 Coop 마트(Coop Extra)** — 걸어서 1~2분, 간식 · 1/1 아침거리는 **12/30 저녁이나 12/31 오전에 미리 사 두기** (12/31 오후 일찍 마감 · 1/1 휴무 가능성 큼)",
-        "걸어서 갈 수 있는 식당: Burger King 2분 · Egon 약 11분 · Shin Sushi 약 12분 — 12/31 저녁은 연휴 영업 여부 미리 확인"
+        "**호텔 바로 옆 건물에 Coop 마트([Coop Extra](map:Coop Extra near Huldervegen 2 Tromsø))** — 걸어서 1~2분, 간식 · 1/1 아침거리는 **12/30 저녁이나 12/31 오전에 미리 사 두기** (12/31 오후 일찍 마감 · 1/1 휴무 가능성 큼)",
+        "걸어서 갈 수 있는 식당: [Burger King](map:Burger King near Huldervegen 2 Tromsø) 2분 · [Egon](map:Egon Jekta Tromsø) 약 11분 · [Shin Sushi](map:Shin Sushi Tromsø) 약 12분 — 12/31 저녁은 연휴 영업 여부 미리 확인"
       ]}
     ],
     refs: [{ k: "호텔", v: "MOXY Tromsø (Marriott)", href: "https://www.marriott.com/en-us/hotels/tosox-moxy-tromso/overview/" }],
