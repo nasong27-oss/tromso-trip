@@ -137,7 +137,7 @@ strong { font-weight: 650; }
 .tabs a.on { color: var(--ink); font-weight: 650; }
 /* 선택 밑줄은 글자(아이콘) 폭에 딱 맞게 */
 .tabs a.on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
-.tabs a.tab-home.on::after { left: 8px; }
+.tabs a.tab-home.on::after { left: 4px; }
 
 /* ============ layout blocks ============ */
 main { padding-top: 8px; padding-bottom: 40px; outline: none; }
@@ -456,8 +456,8 @@ body.editing .view { animation: none; }
 .scrolling .aurora i { animation-play-state: paused; }
 
 /* 메인 '일정' 탭 */
-.tabs a.tab-home { display: inline-flex; align-items: center; gap: 5px; }
-.home-ic { width: 17px; height: 17px; flex: 0 0 auto; margin-top: -1px; overflow: visible; }
+.tabs a.tab-home { display: inline-flex; align-items: center; gap: 6px; }
+.home-ic { width: 15px; height: 17px; flex: 0 0 auto; margin-top: -1px; overflow: visible; }
 .tabs a.tab-home:not(.on) .home-ic { opacity: .8; }
 .tab-sep { flex: 0 0 auto; align-self: center; width: 1px; height: 16px; margin: 0 6px; background: var(--line); }
 

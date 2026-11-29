@@ -771,7 +771,7 @@
      ========================================================= */
   var tabsEl = document.querySelector("#tabs .tabs-inner");
   // 메인 "일정·핵심 정보" 탭: 오로라 색 북극성(큰 별 + 작은 별) 아이콘, 뒤에 얇은 구분선
-  var HOME_IC = '<svg class="home-ic" viewBox="0 0 20 20" aria-hidden="true">' +
+  var HOME_IC = '<svg class="home-ic" viewBox="3.5 1.7 14.5 16.4" aria-hidden="true">' +
     '<defs><linearGradient id="homeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd6a2"/><stop offset="1" stop-color="#8b7bf0"/></linearGradient></defs>' +
     '<path d="M10 1.8c.5 4.3 1.9 5.9 6.4 6.6-4.5.7-5.9 2.3-6.4 6.6-.5-4.3-1.9-5.9-6.4-6.6 4.5-.7 5.9-2.3 6.4-6.6z" fill="url(#homeG)"/>' +
     '<path d="M15.6 13.2c.2 1.6.7 2.2 2.3 2.4-1.6.2-2.1.8-2.3 2.4-.2-1.6-.7-2.2-2.3-2.4 1.6-.2 2.1-.8 2.3-2.4z" fill="url(#homeG)" opacity=".75"/>' +
