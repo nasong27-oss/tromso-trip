@@ -75,7 +75,7 @@
 
   // 위 탭 줄. subs가 있으면 한 탭 안에서 작은 버튼으로 나눠 본다 (주소는 #stay1 · #eat 처럼 그대로)
   var TABS = [
-    { id: "home", label: "여행 한눈에" },
+    { id: "home", label: "일정 · 하이라이트" },
     { id: "map", label: "지도" },
     { id: "stay", label: "숙소", subs: ["stay1", "stay2", "stay3"] },
     { id: "aurora", label: "오로라 투어" },
@@ -265,7 +265,7 @@
   /* =========================================================
      공통 블록
      ========================================================= */
-  var BACK = '<a class="back" href="#home">← 여행 한눈에</a>';
+  var BACK = '<a class="back" href="#home">← 일정 · 하이라이트</a>';
   function head(p) {
     return BACK + '<header class="sec-head"><p class="eyebrow">' + E(p + ".eyebrow", { plain: true }) + "</p>" +
       '<h2 class="sec-title">' + E(p + ".title", { plain: true }) + "</h2>" +
@@ -770,7 +770,7 @@
      렌더 · 라우터
      ========================================================= */
   var tabsEl = document.querySelector("#tabs .tabs-inner");
-  // 메인 '여행 한눈에' 탭: 오로라 색 북극성(큰 별 + 작은 별) 아이콘, 뒤에 얇은 구분선
+  // 메인 "일정 · 하이라이트" 탭: 오로라 색 북극성(큰 별 + 작은 별) 아이콘, 뒤에 얇은 구분선
   var HOME_IC = '<svg class="home-ic" viewBox="0 0 20 20" aria-hidden="true">' +
     '<defs><linearGradient id="homeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd6a2"/><stop offset="1" stop-color="#8b7bf0"/></linearGradient></defs>' +
     '<path d="M10 1.8c.5 4.3 1.9 5.9 6.4 6.6-4.5.7-5.9 2.3-6.4 6.6-.5-4.3-1.9-5.9-6.4-6.6 4.5-.7 5.9-2.3 6.4-6.6z" fill="url(#homeG)"/>' +
