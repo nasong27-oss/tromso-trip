@@ -136,8 +136,8 @@ strong { font-weight: 650; }
 .tabs a:hover { color: var(--ink); }
 .tabs a.on { color: var(--ink); font-weight: 650; }
 /* 선택 밑줄은 글자(아이콘) 폭에 딱 맞게 */
-.tabs a.on::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
-.tabs a.tab-home.on::after { left: 10px; }
+.tabs a.on::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; border-radius: 2px; background: var(--ink); }
+.tabs a.tab-home.on::after { left: 8px; }
 
 /* ============ layout blocks ============ */
 main { padding-top: 8px; padding-bottom: 40px; outline: none; }
