@@ -283,8 +283,13 @@ window.TRIP = {
         "드라이어 · 수건 있음 · 욕실 바닥 난방 (후기)"
       ]},
       { h: "주변 · 12/31", list: [
-        "**호텔 바로 옆 건물에 Coop 마트([Coop Extra](map:Coop Extra near Huldervegen 2 Tromsø))** — 걸어서 1~2분, 간식 · 1/1 아침거리는 **12/30 저녁이나 12/31 오전에 미리 사 두기** (12/31 오후 일찍 마감 · 1/1 휴무 가능성 큼)",
-        "걸어서 갈 수 있는 식당: [Burger King](map:Burger King near Huldervegen 2 Tromsø) 2분 · [Egon](map:Egon Jekta Tromsø) 약 11분 · [Shin Sushi](map:Shin Sushi Tromsø) 약 12분 — 12/31 저녁은 연휴 영업 여부 미리 확인"
+        "**바로 옆 마트 · [Extra Workinnmarka](map:Extra Workinnmarka Huldervegen 8 Tromsø)** (Huldervegen 8 · 도보 1~2분) — 평소 07–23시 · 일 09–23시 (확인 필요)",
+        "💬 **12/31 오후 일찍 마감 · 1/1 휴무** 가능성이 커요 → 간식 · 1/1 아침거리는 **12/30 저녁이나 12/31 오전**에 미리",
+        "**바로 옆 식당** — [Peppes Pizza](map:Peppes Pizza Workinnmarka Tromsø) (마트와 같은 건물 · 평소 11–21시) · [Burger King](map:Burger King Langnes Huldervegen Tromsø) (도보 2분 · 작년 12/31 11–18시 영업 이력)",
+        "**[Jekta 쇼핑몰](map:Jekta Storsenter Tromsø)** (도보 약 14분 · 버스 42번) — 마트 · 약국 · **주류점(Vinmonopolet)** · 식당가 · 평소 평일 10–21 · 토 10–18 · 일 휴무",
+        "💬 연말: 12/30 10–19 · **12/31 10–15** · **1/1 휴무** (피클 정보 · 확인 필요) · 몰 안 [Shin Sushi](map:Shin Sushi Tromsø)도 같이 닫을 가능성 · 출입구 쪽 [Egon Jekta](map:Egon Jekta Tromsø)는 작년 12/31 10–22 영업 이력",
+        "**호텔 안 (가장 확실)**: 11층 Sky Bar에서 버거 · 나초 등 저녁 주문 (21~21:30경까지) · 24시간 Grab & Go (피클 정보 · 공식 확인 안 됨) · 조식 뷔페 유료 06:30–10:00",
+        "💬 1/1은 08:15 택시라 조식은 시간이 빠듯해요 — 전날 사 둔 빵 · 과일이 편해요"
       ]}
     ],
     refs: [{ k: "호텔", v: "MOXY Tromsø (Marriott)", href: "https://www.marriott.com/en-us/hotels/tosox-moxy-tromso/overview/" }],
