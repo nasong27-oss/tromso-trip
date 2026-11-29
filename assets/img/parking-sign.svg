@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" font-family="'Apple SD Gothic Neo','Noto Sans KR','Pretendard',system-ui,sans-serif">
+  <rect width="360" height="400" fill="#ffffff"/>
+  <!-- 파란 P 표지판 -->
+  <rect x="20" y="14" width="110" height="110" rx="10" fill="#1f4fa0"/>
+  <rect x="25" y="19" width="100" height="100" rx="7" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <text x="75" y="99" text-anchor="middle" font-size="82" font-weight="700" fill="#ffffff" font-family="Arial,Helvetica,sans-serif">P</text>
+  <!-- 보조 표지판 -->
+  <rect x="20" y="134" width="110" height="246" rx="8" fill="#ffffff" stroke="#111318" stroke-width="3"/>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111318">
+    <text x="75" y="172" font-size="20">Avgift</text>
+    <text x="75" y="216" font-size="28" font-weight="700">8–20</text>
+    <text x="75" y="260" font-size="26">(8–18)</text>
+    <text x="75" y="304" font-size="28" font-weight="700" fill="#d22b2b">10–16</text>
+    <text x="75" y="350" font-size="19">Maks 2 t</text>
+  </g>
+  <!-- 설명 -->
+  <g font-size="13.5" fill="#111318">
+    <line x1="134" y1="62" x2="148" y2="62" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="58" font-weight="700">파란 P = 공영 주차</text>
+    <text x="152" y="76" fill="#72767e" font-size="12">흰 바탕 P는 사설 · 요금 따로</text>
+
+    <line x1="134" y1="166" x2="148" y2="166" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="171">Avgift = 요금 내는 주차</text>
+
+    <line x1="134" y1="208" x2="148" y2="208" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="213"><tspan font-weight="700">숫자만</tspan> = 월–금 08–20시 유료</text>
+
+    <line x1="134" y1="252" x2="148" y2="252" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="257"><tspan font-weight="700">( 괄호 )</tspan> = 토요일 08–18시</text>
+
+    <line x1="134" y1="296" x2="148" y2="296" stroke="#d22b2b" stroke-width="1.5"/>
+    <text x="152" y="293" fill="#d22b2b" font-weight="700">빨간 숫자 = 일요일 · 공휴일</text>
+    <text x="152" y="311" fill="#d22b2b">10–16시 유료</text>
+    <text x="152" y="328" fill="#72767e" font-size="12">빨간 숫자가 없으면 그날은 무료</text>
+
+    <line x1="134" y1="345" x2="148" y2="345" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="350"><tspan font-weight="700">Maks 2 t</tspan> = 한 번에 최대 2시간</text>
+  </g>
+</svg>

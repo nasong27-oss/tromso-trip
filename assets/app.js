@@ -334,6 +334,7 @@
     var s = getPath(D(), p);
     var body = "";
     if (s.list) body += strList(p + ".list");
+    if (s.figure && s.figure.src) body += '<figure class="sec-fig"><img src="' + esc(s.figure.src) + '" alt="' + esc(s.figure.alt || "") + '" loading="lazy">' + (s.figure.caption ? "<figcaption>" + esc(s.figure.caption) + "</figcaption>" : "") + "</figure>";
     if (s.chips) body += '<div class="chips">' + s.chips.map(function (_, i) {
       return "<span>" + E(p + ".chips." + i, { plain: true }) + del(p + ".chips." + i) + "</span>";
     }).join("") + add(p + ".chips", "str", "추가") + "</div>";
@@ -1632,6 +1633,8 @@
     { insertSections: { p: "info.sections", afterH: "겨울 운전 · 전기차", items: DEFAULT.info.sections.filter(function (x) { return /^(주차 · 시내|EasyPark 앱 쓰는 법|전기차 충전)/.test(x.h); }) } },
     { replaceStr: { contains: "쪽 충전소는 확인하지 못했어요", to: "Kvaløya 캐빈 충전 가능 여부는 캐빈에 문의 (post@lauklines.no) · 충전소는 아래 **전기차 충전** 참고" } },
     { linkify: true }
+  ]}, { id: "2026-11-29-parking-fig", ops: [
+    { sectionSet: { p: "info.sections", h: "주차 · 시내", key: "figure", value: { src: "/assets/img/parking-sign.svg", alt: "노르웨이 주차 표지판 읽는 법 예시", caption: "예시 그림 — 시간 · 요금은 장소마다 달라요" } } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1644,6 +1647,10 @@
       patch.ops.forEach(function (op) {
         try {
           if (op.linkify) { linkifyDoc(doc); return; }
+          if (op.sectionSet) {
+            (getPath(doc, op.sectionSet.p) || []).forEach(function (x) { if (x && x.h === op.sectionSet.h) x[op.sectionSet.key] = clone(op.sectionSet.value); });
+            return;
+          }
           if (op.replaceStr) {
             (function walk(v) {
               var hit = function (x) { return typeof x === "string" && x.indexOf(op.replaceStr.contains) >= 0; };
@@ -2000,7 +2007,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.p1";
+  var APP_VERSION = "2026-11-29.p2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
