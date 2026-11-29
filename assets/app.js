@@ -1628,6 +1628,10 @@
     { listItemFromDefault: { p: "checklist", id: "taxi11" } }
   ]}, { id: "2026-11-29-linkify-1", ops: [
     { linkify: true }
+  ]}, { id: "2026-11-29-parking-ev", ops: [
+    { insertSections: { p: "info.sections", afterH: "겨울 운전 · 전기차", items: DEFAULT.info.sections.filter(function (x) { return /^(주차 · 시내|EasyPark 앱 쓰는 법|전기차 충전)/.test(x.h); }) } },
+    { replaceStr: { contains: "쪽 충전소는 확인하지 못했어요", to: "Kvaløya 캐빈 충전 가능 여부는 캐빈에 문의 (post@lauklines.no) · 충전소는 아래 **전기차 충전** 참고" } },
+    { linkify: true }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1640,6 +1644,14 @@
       patch.ops.forEach(function (op) {
         try {
           if (op.linkify) { linkifyDoc(doc); return; }
+          if (op.replaceStr) {
+            (function walk(v) {
+              var hit = function (x) { return typeof x === "string" && x.indexOf(op.replaceStr.contains) >= 0; };
+              if (Array.isArray(v)) v.forEach(function (x, i) { if (hit(x)) v[i] = op.replaceStr.to; else walk(x); });
+              else if (v && typeof v === "object") Object.keys(v).forEach(function (k) { if (hit(v[k])) v[k] = op.replaceStr.to; else walk(v[k]); });
+            })(doc);
+            return;
+          }
           if (op.listItemFromDefault) {
             var lp = op.listItemFromDefault, cur = getPath(doc, lp.p), def = getPath(DEFAULT, lp.p);
             var di = def && def.filter(function (x) { return x.id === lp.id; })[0];
@@ -1988,7 +2000,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.k1";
+  var APP_VERSION = "2026-11-29.p1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
