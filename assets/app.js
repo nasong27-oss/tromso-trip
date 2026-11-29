@@ -1635,6 +1635,8 @@
     { linkify: true }
   ]}, { id: "2026-11-29-parking-fig", ops: [
     { sectionSet: { p: "info.sections", h: "주차 · 시내", key: "figure", value: { src: "/assets/img/parking-sign.svg", alt: "노르웨이 주차 표지판 읽는 법 예시", caption: "예시 그림 — 시간 · 요금은 장소마다 달라요" } } }
+  ]}, { id: "2026-11-29-parking-signs-2", ops: [
+    { sectionSet: { p: "info.sections", h: "주차 · 시내", key: "list", value: DEFAULT.info.sections.filter(function (x) { return x.h === "주차 · 시내"; })[0].list } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -2007,7 +2009,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.p2";
+  var APP_VERSION = "2026-11-29.p3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

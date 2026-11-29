@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 400" font-family="'Apple SD Gothic Neo','Noto Sans KR','Pretendard',system-ui,sans-serif">
-  <rect width="360" height="400" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" font-family="'Apple SD Gothic Neo','Noto Sans KR','Pretendard',system-ui,sans-serif">
+  <rect width="360" height="640" fill="#ffffff"/>
   <!-- 파란 P 표지판 -->
   <rect x="20" y="14" width="110" height="110" rx="10" fill="#1f4fa0"/>
   <rect x="25" y="19" width="100" height="100" rx="7" fill="none" stroke="#ffffff" stroke-width="3"/>
@@ -35,5 +35,25 @@
 
     <line x1="134" y1="345" x2="148" y2="345" stroke="#9aa0a8" stroke-width="1.5"/>
     <text x="152" y="350"><tspan font-weight="700">Maks 2 t</tspan> = 한 번에 최대 2시간</text>
+  </g>
+  <!-- 예시 2: 주차 금지 + 시간 -->
+  <line x1="20" y1="400" x2="340" y2="400" stroke="#e8e9eb" stroke-width="1.5"/>
+  <text x="20" y="428" font-size="13.5" font-weight="700" fill="#111318">같은 시간 표기라도 위 표지판에 따라 뜻이 달라요</text>
+  <circle cx="75" cy="490" r="48" fill="#1f4fa0" stroke="#d22b2b" stroke-width="11"/>
+  <line x1="42" y1="457" x2="108" y2="523" stroke="#d22b2b" stroke-width="10"/>
+  <rect x="20" y="548" width="110" height="78" rx="8" fill="#ffffff" stroke="#111318" stroke-width="3"/>
+  <g font-family="Arial,Helvetica,sans-serif" text-anchor="middle" fill="#111318">
+    <text x="75" y="572" font-size="19" font-weight="700">23–07</text>
+    <text x="75" y="596" font-size="18">(23–07)</text>
+    <text x="75" y="619" font-size="19" font-weight="700" fill="#d22b2b">23–07</text>
+  </g>
+  <g font-size="13.5" fill="#111318">
+    <line x1="134" y1="486" x2="148" y2="486" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="482" font-weight="700">주차 금지 표지판</text>
+    <text x="152" y="500" fill="#72767e" font-size="12">아래 시간 동안만 금지</text>
+    <line x1="134" y1="590" x2="148" y2="590" stroke="#9aa0a8" stroke-width="1.5"/>
+    <text x="152" y="586" font-weight="700">평일 · 토 · 일 모두 23–07시</text>
+    <text x="152" y="604">= 매일 밤 주차 금지</text>
+    <text x="152" y="621" fill="#72767e" font-size="12">낮에는 주차 가능 (다른 표지판 확인)</text>
   </g>
 </svg>
