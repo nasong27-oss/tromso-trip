@@ -485,6 +485,7 @@
       var gp = p + ".groups." + gi;
       h += '<p class="fold-h">' + E(gp + ".h", { plain: true }) + "</p>" + strList(gp + ".list", "list fold-list");
     });
+    if (f.img && f.img.src && !editing) h += '<img class="fold-img" src="' + esc(f.img.src) + '" alt="' + esc(f.img.alt || "") + '" loading="lazy">';
     return h + "</details>";
   }
   // 추천 장소 표: 분류별로 묶고, 장소 이름 | 설명
@@ -1637,6 +1638,10 @@
     { sectionSet: { p: "info.sections", h: "주차 · 시내", key: "figure", value: { src: "/assets/img/parking-sign.svg", alt: "노르웨이 주차 표지판 읽는 법 예시", caption: "예시 그림 — 시간 · 요금은 장소마다 달라요" } } }
   ]}, { id: "2026-11-29-parking-signs-2", ops: [
     { sectionSet: { p: "info.sections", h: "주차 · 시내", key: "list", value: DEFAULT.info.sections.filter(function (x) { return x.h === "주차 · 시내"; })[0].list } }
+  ]}, { id: "2026-11-29-stay1-area", ops: [
+    { copyDefault: ["stay1.sections"] },
+    { removePath: "stay1.images" },
+    { addOption: { first: true, item: DEFAULT.options.filter(function (o) { return o.title.indexOf("숙소 호스트 추천") >= 0; })[0] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1649,6 +1654,11 @@
       patch.ops.forEach(function (op) {
         try {
           if (op.linkify) { linkifyDoc(doc); return; }
+          if (op.removePath) {
+            var rk = op.removePath.split("."), last = rk.pop(), par = getPath(doc, rk.join("."));
+            if (par && typeof par === "object") delete par[last];
+            return;
+          }
           if (op.sectionSet) {
             (getPath(doc, op.sectionSet.p) || []).forEach(function (x) { if (x && x.h === op.sectionSet.h) x[op.sectionSet.key] = clone(op.sectionSet.value); });
             return;
@@ -2009,7 +2019,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.p3";
+  var APP_VERSION = "2026-11-29.s1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

@@ -806,3 +806,5 @@ a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-c
 .sec-fig { margin: 12px 0 4px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
 .sec-fig img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
 .sec-fig figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+
+.fold-img { display: block; width: 100%; height: auto; margin: 12px 0 2px; border-radius: 10px; border: 1px solid var(--line); }
