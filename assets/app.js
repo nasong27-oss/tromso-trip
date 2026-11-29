@@ -1537,6 +1537,8 @@
     { copyDefault: ["packing", "stay3.sections"] }
   ]}, { id: "2026-11-29-xmas-box-3", ops: [
     { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["items"] } }
+  ]}, { id: "2026-11-29-xmas-box-4", ops: [
+    { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["items", "folds"] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1890,7 +1892,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.x3";
+  var APP_VERSION = "2026-11-29.x4";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
