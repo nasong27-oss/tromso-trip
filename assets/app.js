@@ -617,7 +617,8 @@
 
   // 전체 지도: 메인 탭의 접는 칸 안 (펼칠 때 지도를 불러옴)
   function mapBody() {
-    var h = '<div class="bigmap-wrap"><div id="bigmap" class="bigmap"><p class="bigmap-msg">지도를 불러오는 중…</p></div></div>';
+    var h = '<div class="bigmap-wrap"><div id="bigmap" class="bigmap"><p class="bigmap-msg">지도를 불러오는 중…</p></div></div>' +
+      '<p class="bigmap-hint">＋ − 버튼이나 두 손가락으로 확대 · 아래 이름을 누르면 그 위치로 이동</p>';
     h += '<p class="fold-h">장소</p><ul class="legend">' + MAP_POINTS.map(function (pt) {
       return '<li><button type="button" class="legend-item" data-pt="' + pt.id + '"><span class="pin pin-' + pt.kind + '">' + esc(pt.n) + "</span>" +
         '<span class="legend-txt"><b>' + esc(pt.name) + "</b><small>" + esc(pt.sub) + "</small></span></button></li>";
@@ -675,7 +676,9 @@
       if (!document.getElementById("bigmap")) return;
       el.innerHTML = "";
       var L = window.L;
-      bigMap = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+      // 휴대폰에선 한 손가락으로 페이지가 스크롤되도록 지도 끌기를 끔 (확대 · 축소 버튼, 두 손가락 확대는 그대로)
+      var touch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+      bigMap = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, dragging: !touch, tap: false });
       // OpenStreetMap 기본 타일 (API 키 불필요, 출처 표기 필수)
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -2034,7 +2037,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.m1";
+  var APP_VERSION = "2026-11-29.m2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
