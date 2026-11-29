@@ -1503,6 +1503,8 @@
     { copyDefault: ["days.6.items"] }
   ]}, { id: "2026-11-29-flight-gregory", ops: [
     { appendArr: { p: "days.0.folds", key: "title", items: [DEFAULT.days[0].folds[1]] } }
+  ]}, { id: "2026-11-29-nattmal-warn", ops: [
+    { optionFromDefault: { title: "🥾 체크인 전 산책 · Nattmålsfjellet (297m)", keys: ["items", "folds"] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1558,6 +1560,13 @@
               (o.folds || []).forEach(function (f) { (f.groups || []).forEach(function (g) {
                 g.list = (g.list || []).map(function (t) { return t === oc.replace.from ? oc.replace.to : t; });
               }); });
+            });
+            return;
+          }
+          if (op.optionFromDefault) {
+            var od = DEFAULT.options.filter(function (o) { return o.title === op.optionFromDefault.title; })[0];
+            (doc.options || []).forEach(function (o) {
+              if (o && od && o.title === od.title) op.optionFromDefault.keys.forEach(function (k) { o[k] = clone(od[k]); });
             });
             return;
           }
@@ -1849,7 +1858,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.g1";
+  var APP_VERSION = "2026-11-29.n2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
