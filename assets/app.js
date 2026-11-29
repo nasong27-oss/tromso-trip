@@ -1501,6 +1501,8 @@
   ]}, { id: "2026-11-28-nattmal", ops: [
     { addOption: { item: DEFAULT.options.filter(function (o) { return o.title.indexOf("Nattmålsfjellet") >= 0; })[0] } },
     { copyDefault: ["days.6.items"] }
+  ]}, { id: "2026-11-29-flight-gregory", ops: [
+    { appendArr: { p: "days.0.folds", key: "title", items: [DEFAULT.days[0].folds[1]] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1847,7 +1849,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-28.n1";
+  var APP_VERSION = "2026-11-29.g1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
