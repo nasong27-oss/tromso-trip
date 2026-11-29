@@ -43,9 +43,26 @@
   // **굵게** · [글자](#탭) 또는 [글자](#탭?찾을 제목) → 다른 탭(의 해당 제목)으로 이동하는 링크
   function md(s) {
     return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\(map(?::([^)]+))?\)/g, function (m, label, q) { return mapLink(label, q); })
       .replace(/\[([^\]]+)\]\(#([a-z0-9]+)(?:\?([^)]+))?\)/g, function (m, label, tab, find) {
         return '<a class="tablink" href="#' + tab + '"' + (find ? ' data-find="' + find + '"' : "") + ">" + label + " ›</a>";
       });
+  }
+  // [식당 이름](map) → 이름을 누르면 구글맵. 식당 · 카페 목록에 있으면 그 지도 링크, 없으면 "이름 Tromsø" 검색
+  function unesc(s) { return String(s).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'"); }
+  function mapLink(label, q) {
+    var name = unesc(label), href = "";
+    if (!q) {
+      var low = name.toLowerCase();
+      ((D().eat && D().eat.groups) || []).forEach(function (g) {
+        (g.items || []).forEach(function (it) {
+          var n = String(it.name || "").toLowerCase();
+          if (!href && it.map && (n === low || n.indexOf(low + " ") === 0 || n.indexOf(low + "(") === 0 || low.indexOf(n) === 0)) href = it.map;
+        });
+      });
+    }
+    if (!href) href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q ? unesc(q) : name + " Tromsø");
+    return '<a class="maplink" href="' + esc(href) + '" target="_blank" rel="noopener">' + label + "</a>";
   }
   function krw(n) { return "₩" + Math.round(n || 0).toLocaleString("ko-KR"); }
   function nok(n) { return Number(n || 0).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + " NOK"; }
@@ -1543,7 +1560,7 @@
     { copyDefault: ["eat.holiday"] },
     { optionFromDefault: { title: "🎄 크리스마스 연휴 (12/25–27) · 식사 · 장보기", keys: ["folds"] } },
     { optionFromDefault: { title: "🥾 체크인 전 산책 · Nattmålsfjellet (297m)", keys: ["folds"] } }
-  ]}, { id: "2026-11-29-holiday-eat-4", ops: [
+  ]}, { id: "2026-11-29-holiday-eat-5", ops: [
     { copyDefault: ["eat.holiday"] }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
@@ -1898,7 +1915,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.h4";
+  var APP_VERSION = "2026-11-29.h5";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

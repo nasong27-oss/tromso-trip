@@ -799,3 +799,6 @@ p.wxn-m { font-size: 12px; }
 a.tablink { color: var(--info); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
 .flash { animation: flash 1.6s ease; border-radius: 6px; }
 @keyframes flash { 0%, 40% { background: #fff3b0; } 100% { background: transparent; } }
+
+/* 글 속 장소 이름 → 구글맵 (점선 밑줄만, 글자색은 그대로) */
+a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; }
