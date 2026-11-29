@@ -1507,6 +1507,8 @@
     { optionFromDefault: { title: "🥾 체크인 전 산책 · Nattmålsfjellet (297m)", keys: ["items", "folds"] } }
   ]}, { id: "2026-11-29-coast-road", ops: [
     { copyDefault: ["days.4.items", "days.4.folds"] }
+  ]}, { id: "2026-11-29-xmas-box", ops: [
+    { addOption: { first: true, item: DEFAULT.options.filter(function (o) { return o.title.indexOf("크리스마스 연휴") >= 0; })[0] } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -1860,7 +1862,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.r1";
+  var APP_VERSION = "2026-11-29.x1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
