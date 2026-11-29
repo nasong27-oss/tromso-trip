@@ -75,7 +75,7 @@
 
   // 위 탭 줄. subs가 있으면 한 탭 안에서 작은 버튼으로 나눠 본다 (주소는 #stay1 · #eat 처럼 그대로)
   var TABS = [
-    { id: "home", label: "일정" },
+    { id: "home", label: "여행 한눈에" },
     { id: "map", label: "지도" },
     { id: "stay", label: "숙소", subs: ["stay1", "stay2", "stay3"] },
     { id: "aurora", label: "오로라 투어" },
@@ -265,7 +265,7 @@
   /* =========================================================
      공통 블록
      ========================================================= */
-  var BACK = '<a class="back" href="#home">← 일정으로</a>';
+  var BACK = '<a class="back" href="#home">← 여행 한눈에</a>';
   function head(p) {
     return BACK + '<header class="sec-head"><p class="eyebrow">' + E(p + ".eyebrow", { plain: true }) + "</p>" +
       '<h2 class="sec-title">' + E(p + ".title", { plain: true }) + "</h2>" +
@@ -770,14 +770,12 @@
      렌더 · 라우터
      ========================================================= */
   var tabsEl = document.querySelector("#tabs .tabs-inner");
-  // 메인 '일정' 탭: 오로라 색 지붕 + 작은 별이 달린 집 아이콘, 뒤에 얇은 구분선
+  // 메인 '여행 한눈에' 탭: 오로라 색 북극성(큰 별 + 작은 별) 아이콘, 뒤에 얇은 구분선
   var HOME_IC = '<svg class="home-ic" viewBox="0 0 20 20" aria-hidden="true">' +
     '<defs><linearGradient id="homeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd6a2"/><stop offset="1" stop-color="#8b7bf0"/></linearGradient></defs>' +
-    '<path d="M3.2 9.2 10 3.6l6.8 5.6" fill="none" stroke="url(#homeG)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M5 8.6V16a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.6" fill="url(#homeG)" opacity=".22"/>' +
-    '<path d="M5 8.6V16a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8.6" fill="none" stroke="url(#homeG)" stroke-width="1.8" stroke-linejoin="round"/>' +
-    '<rect x="8.4" y="11.6" width="3.2" height="5.4" rx="1.4" fill="url(#homeG)"/>' +
-    '<path class="home-star" d="M16.2 1.2l.55 1.25 1.25.55-1.25.55-.55 1.25-.55-1.25-1.25-.55 1.25-.55z" fill="#ffcf4a"/></svg>';
+    '<path d="M10 1.8c.5 4.3 1.9 5.9 6.4 6.6-4.5.7-5.9 2.3-6.4 6.6-.5-4.3-1.9-5.9-6.4-6.6 4.5-.7 5.9-2.3 6.4-6.6z" fill="url(#homeG)"/>' +
+    '<path d="M15.6 13.2c.2 1.6.7 2.2 2.3 2.4-1.6.2-2.1.8-2.3 2.4-.2-1.6-.7-2.2-2.3-2.4 1.6-.2 2.1-.8 2.3-2.4z" fill="url(#homeG)" opacity=".75"/>' +
+    '</svg>';
   function renderTabs() {
     var info = D().info;
     tabsEl.innerHTML = TABS.map(function (t) {
@@ -2019,7 +2017,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.s1";
+  var APP_VERSION = "2026-11-29.n1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
