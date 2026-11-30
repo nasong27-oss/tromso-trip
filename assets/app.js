@@ -1660,6 +1660,8 @@
     { copyDefault: ["stay1.sections"] },
     { removePath: "stay1.images" },
     { addOption: { first: true, item: DEFAULT.options.filter(function (o) { return o.title.indexOf("숙소 호스트 추천") >= 0; })[0] } }
+  ]}, { id: "2026-11-30-bus-taxi", ops: [
+    { insertSections: { p: "info.sections", afterH: "전기차 충전 (Peugeot e-3008 · CCS2)", items: DEFAULT.info.sections.filter(function (x) { return x.h === "버스 (Svipper)" || x.h === "택시"; }) } }
   ]}, { id: "2026-11-27-eat-ai", ops: [
     { resetKey: "eat" }
   ]}];
@@ -2037,7 +2039,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-29.m2";
+  var APP_VERSION = "2026-11-30.b1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
