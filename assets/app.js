@@ -473,9 +473,8 @@
   }
 
   /* ---------- 실 지출 (정산용) ----------
-     편집 모드에서 카드 승인 문자를 붙여넣거나 이용내역 캡쳐를 올리면 /api/parse(Claude API)가 거래를 뽑아 준다.
-     확인 화면에서 고친 뒤 「내역에 추가」 → 평소처럼 「저장」. 원본(텍스트 · 캡쳐)은 항목마다 접어서 보관 */
-  var spendDraft = null; // { raw, imgs:[{data,type,url}], items, memo, busy, err }
+     「+」 → 카드 승인 문자 붙여넣기 · 이용내역 캡쳐 → /api/parse(Claude API)가 거래를 뽑음 → 확인 · 수정 → 「추가」 즉시 저장(/api/spend)
+     편집 권한은 편집 비밀번호와 같은 쿠키(기기별 60일 기억). 항목마다 메모(✎). 원본은 접어서 보관 */
   var WD = ["일", "월", "화", "수", "목", "금", "토"];
   function spendRate(T) {
     var r = Number(T.spend && T.spend.rate);
@@ -508,7 +507,7 @@
       (en.items || []).forEach(function (it, ii) {
         var k = itemKrw(it, rate.v);
         total += k.v; if (k.est) est++; if (k.none) none++;
-        rows.push({ it: it, k: k, ei: ei, ii: ii, key: dateKey(it.date) + (it.time || "99:99") });
+        rows.push({ it: it, k: k, ei: ei, ii: ii, eid: en.id, key: dateKey(it.date) + (it.time || "99:99") });
       });
     });
     rows.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
@@ -517,13 +516,11 @@
     h += '<div class="total per-person"><div><span class="total-k">1인당 · ' + n + '명</span><span class="total-v serif">' + krw(total / n) + "</span></div>" +
       '<div><span class="total-k">현재까지 총 지출 · ' + rows.length + "건</span><span class=\"total-v small\">" + krw(total) + "</span></div></div>";
     var notes = [];
-    if (est) notes.push("NOK 결제 " + est + "건은 1 NOK = ₩" + rate.v + (rate.auto ? " (예상 비용 기준)" : "") + "로 환산 — 카드 청구 원화가 나오면 원화 칸을 채워 주세요");
+    if (est) notes.push("NOK 결제 " + est + "건은 1 NOK = ₩" + rate.v + (rate.auto ? " (예상 비용 기준)" : "") + "로 환산 — 카드 청구 원화가 나오면 ✎에서 원화를 채워 주세요");
     if (none) notes.push("환산 못 한 다른 통화 " + none + "건은 합계에서 빠져 있어요");
     if (editing) notes.push('환율 직접 지정: 1 NOK = ₩ ' + E("spend.rate", { kind: "num", plain: true, ph: String(rate.v) }));
     if (notes.length) h += '<p class="note">' + notes.join("<br>") + "</p>";
-
-    if (editing) h += spendInput();
-    else if (!entries.length) h += '<p class="note">아직 정리된 지출이 없어요. 맨 아래 「편집」에서 카드 승인 문자를 붙여넣거나 이용내역 캡쳐를 올리면 자동으로 정리돼요.</p>';
+    if (!entries.length) h += '<p class="note">아직 정리된 지출이 없어요. 오른쪽 아래 <b>＋</b>를 눌러 카드 승인 문자를 붙여넣거나 이용내역 캡쳐를 올리면 자동으로 정리돼요.</p>';
 
     if (rows.length) {
       h += '<section class="block"><h3 class="block-h">지출 내역</h3><ul class="sp-list">';
@@ -536,11 +533,15 @@
         var main = editing ? "₩ " + E(p + ".krw", { kind: "num", plain: true, ph: "원화" }) : (r.k.none ? "—" : (r.k.est ? "≈ " : "") + krw(r.k.v));
         var sub = editing ? E(p + ".amt", { kind: "num", plain: true, ph: "외화" }) + " " + E(p + ".cur", { plain: true, ph: "NOK" })
           : (it.amt != null ? nokOr(it.amt, it.cur) : "");
+        var meta = editing ? E(p + ".card", { plain: true, ph: "카드" }) + " " + E(p + ".note", { plain: true, ph: "참고" })
+          : esc([it.card, it.note].filter(Boolean).join(" · "));
         h += '<li class="sp-row' + (neg ? " neg" : "") + '">' + del(p) +
           '<div class="sp-l"><span class="sp-t">' + (editing ? E(p + ".date", { plain: true, ph: "12/25" }) + " " : "") + E(p + ".time", { plain: true, ph: "시간" }) + "</span>" +
           '<span class="sp-m">' + E(p + ".merchant", { plain: true, ph: "가맹점" }) + (neg && !editing ? ' <i class="badge tbd">취소</i>' : "") + "</span>" +
-          ((it.card || it.note || editing) ? '<small>' + E(p + ".card", { plain: true, ph: "카드" }) + (it.card && it.note ? " · " : " ") + E(p + ".note", { plain: true, ph: "메모" }) + "</small>" : "") + "</div>" +
-          '<div class="sp-r"><b>' + main + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div></li>";
+          (meta ? "<small>" + meta + "</small>" : "") +
+          (editing ? '<span class="sp-memo">📝 ' + E(p + ".memo", { plain: true, ph: "메모" }) + "</span>" : (it.memo ? '<span class="sp-memo">📝 ' + esc(it.memo) + "</span>" : "")) + "</div>" +
+          '<div class="sp-r"><b>' + main + "</b>" + (sub ? "<em>" + sub + "</em>" : "") +
+          (editing ? "" : '<button type="button" class="sp-edit" data-eid="' + esc(r.eid) + '" data-idx="' + r.ii + '" aria-label="메모 · 수정">✎</button>') + "</div></li>";
       });
       h += "</ul></section>";
     }
@@ -559,35 +560,10 @@
       });
       h += "</section>";
     }
+    if (!editing) h += '<button type="button" class="sp-fab" aria-label="지출 추가">+</button>';
     return h;
   }
   function nokOr(a, cur) { return Number(a).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + " " + esc(cur || "NOK"); }
-
-  function spendInput() {
-    var d = spendDraft;
-    var h = '<section class="block sp-in"><h3 class="block-h">내역 추가</h3>';
-    if (!d || !d.items) {
-      h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능)">' + esc(d ? d.raw : "") + "</textarea>" +
-        '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
-        '<span class="sp-thumbs">' + (d && d.imgs ? d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") : "") + "</span>" +
-        '<button type="button" class="sp-go primary"' + (d && d.busy ? " disabled" : "") + ">" + (d && d.busy ? "인식 중…" : "인식하기") + "</button></div>" +
-        (d && d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
-        '<p class="note">캡쳐는 최대 6장. 인식 결과는 저장 전에 확인 · 수정할 수 있어요.</p>';
-    } else {
-      var have = {};
-      ((D().spend && D().spend.entries) || []).forEach(function (en) { (en.items || []).forEach(function (it) { have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)] = 1; }); });
-      h += '<p class="note">인식 결과 ' + d.items.length + "건 — 틀린 곳은 고치고, 필요 없는 줄은 ×</p>" + (d.memo ? '<p class="fold-warn">⚠️ ' + esc(d.memo) + "</p>" : "") +
-        '<table class="sp-draft"><thead><tr><th>날짜</th><th>시간</th><th>가맹점</th><th>원화</th><th>외화</th><th></th></tr></thead><tbody>' +
-        d.items.map(function (it, j) {
-          var dup = have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)];
-          function inp(f, w, num) { return '<input data-dj="' + j + '" data-df="' + f + '"' + (num ? ' inputmode="decimal"' : "") + ' style="width:' + w + '" value="' + esc(it[f] == null ? "" : it[f]) + '">'; }
-          return "<tr" + (dup ? ' class="dup" title="이미 있는 내역과 날짜·금액이 같아요"' : "") + "><td>" + inp("date", "4.2em") + "</td><td>" + inp("time", "3.6em") + "</td><td>" + inp("merchant", "100%") + (dup ? "<small>중복 의심</small>" : "") + (it.note ? "<small>" + esc(it.note) + "</small>" : "") +
-            "</td><td>" + inp("krw", "6em", 1) + "</td><td>" + inp("amt", "4.6em", 1) + inp("cur", "3.8em") + '</td><td><button type="button" class="sp-x" data-drm="' + j + '" aria-label="빼기">×</button></td></tr>';
-        }).join("") + "</tbody></table>" +
-        '<div class="sp-btns"><button type="button" class="sp-cancel">버리기</button><button type="button" class="sp-ok primary"' + (d.items.length ? "" : " disabled") + ">내역에 추가</button></div>";
-    }
-    return h + "</section>";
-  }
 
   // 캡쳐 → 긴 변 2000px JPEG 로 줄여서 전송 (휴대폰 캡쳐도 1장 수백 KB)
   function shrink(file) {
@@ -610,72 +586,167 @@
       fr.readAsDataURL(file);
     });
   }
-  function spendRerender() {
-    var y = window.scrollY; render(false); window.scrollTo(0, y);
+  /* 편집 권한 확인: 이 기기에 편집 쿠키가 있으면 그대로, 없으면 비밀번호 한 번 (60일 기억) */
+  function ensureEditAuth(errMsg) {
+    return api("GET", "/api/edit").then(function (s) {
+      if (s._status !== 200) { toast("서버에 연결하지 못했어요"); return false; }
+      if (!s.storage || !s.configured) { toast("저장소 · 편집 비밀번호 설정이 필요해요"); return false; }
+      if (s.canEdit && !errMsg) return true;
+      var savedName = store("tt-name") || "";
+      return dialog("지출 추가 권한",
+        (errMsg ? '<p class="modal-err">' + esc(errMsg) + "</p>" : '<p>이 기기에서 처음 한 번만 입력하면 돼요.</p>') +
+        '<label class="field"><span>편집 비밀번호</span><input name="pw" type="password" autocomplete="off"></label>' +
+        '<label class="field"><span>이름 <em>(누가 추가했는지 표시)</em></span><input name="name" type="text" maxlength="20" value="' + esc(savedName) + '" placeholder="예: 승민"></label>',
+        [{ label: "취소", value: null }, { label: "확인", value: "__form", primary: true }]
+      ).then(function (f) {
+        if (!f) return false;
+        store("tt-name", f.name || "");
+        return api("POST", "/api/edit", { pw: f.pw, name: f.name }).then(function (r) {
+          if (r._status === 200) return true;
+          return ensureEditAuth(r._status === 401 ? "비밀번호가 맞지 않아요" : "다시 시도해 주세요");
+        });
+      });
+    });
   }
-  app.addEventListener("change", function (e) {
-    var f = e.target.closest(".sp-file input");
-    if (!f || !editing) return;
-    var ta = app.querySelector(".sp-text");
-    spendDraft = spendDraft || { imgs: [] };
-    spendDraft.raw = ta ? ta.value : spendDraft.raw;
-    spendDraft.imgs = spendDraft.imgs || [];
-    var files = [].slice.call(f.files || []).slice(0, 6 - spendDraft.imgs.length);
-    Promise.all(files.map(shrink)).then(function (list) {
-      spendDraft.imgs = spendDraft.imgs.concat(list); spendDraft.err = "";
-      spendRerender();
-    }, function () { spendDraft.err = "이미지를 읽지 못했어요"; spendRerender(); });
-  });
-  app.addEventListener("input", function (e) {
-    var t = e.target;
-    if (t.classList && t.classList.contains("sp-text")) { spendDraft = spendDraft || { imgs: [] }; spendDraft.raw = t.value; return; }
-    var j = t.getAttribute && t.getAttribute("data-dj");
-    if (j == null || !spendDraft || !spendDraft.items) return;
+  function spendOp(body) {
+    if (!VERSION) body.seed = DEFAULT;
+    return api("POST", "/api/spend", body).then(function (r) {
+      if (r._status === 200) { DOC = migrate(r.doc); VERSION = r.version; var y = window.scrollY; render(false); window.scrollTo(0, y); return true; }
+      if (r._status === 403) { return ensureEditAuth("편집 권한이 만료됐어요. 다시 입력해 주세요").then(function (ok) { return ok ? spendOp(body) : false; }); }
+      dialog("저장하지 못했어요", "<p>잠시 후 다시 시도해 주세요." + (r.detail ? "<br><small>" + esc(r.detail) + "</small>" : "") + "</p>", [{ label: "확인", value: null, primary: true }]);
+      return false;
+    }, function () { dialog("저장하지 못했어요", "<p>네트워크를 확인해 주세요.</p>", [{ label: "확인", value: null, primary: true }]); return false; });
+  }
+
+  /* ---------- 「+」 추가 창 ---------- */
+  var sheet = null, spendDraft = null; // { raw, imgs:[{data,type,url}], items, memo, keys, busy, err }
+  function openSpendSheet() {
+    ensureEditAuth().then(function (ok) {
+      if (!ok) return;
+      spendDraft = { raw: "", imgs: [] };
+      sheet = document.createElement("div");
+      sheet.className = "modal sp-sheet";
+      document.body.appendChild(sheet);
+      paintSheet();
+      sheet.addEventListener("click", sheetClick);
+      sheet.addEventListener("input", sheetInput);
+      sheet.addEventListener("change", sheetChange);
+    });
+  }
+  function closeSheet() { if (sheet) sheet.remove(); sheet = null; spendDraft = null; }
+  function paintSheet() {
+    if (!sheet) return;
+    var d = spendDraft, h = '<div class="modal-box sp-box" role="dialog" aria-modal="true"><h3>지출 추가</h3>';
+    if (!d.items) {
+      h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능)">' + esc(d.raw) + "</textarea>" +
+        '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
+        '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
+        (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
+        '<p class="note">캡쳐는 최대 6장. 인식 결과는 추가 전에 확인 · 수정할 수 있어요. <button type="button" class="sp-manual">직접 입력</button></p>' +
+        '<div class="modal-btns"><button type="button" class="sp-cancel">취소</button><button type="button" class="sp-go primary"' + (d.busy ? " disabled" : "") + ">" + (d.busy ? "인식 중…" : "인식하기") + "</button></div>";
+    } else {
+      var have = {};
+      ((DOC.spend && DOC.spend.entries) || []).forEach(function (en) { (en.items || []).forEach(function (it) { have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)] = 1; }); });
+      h += '<p class="note">' + (d.manual ? "직접 입력" : "인식 결과 " + d.items.length + "건") + " — 틀린 곳은 고치고, 필요 없는 줄은 ×</p>" + (d.memo ? '<p class="fold-warn">⚠️ ' + esc(d.memo) + "</p>" : "") +
+        '<div class="sp-draft">' + d.items.map(function (it, j) {
+          var dup = !d.manual && have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)];
+          function inp(f, ph, cls, num) { return '<input class="' + cls + '" data-dj="' + j + '" data-df="' + f + '" placeholder="' + ph + '"' + (num ? ' inputmode="decimal"' : "") + ' value="' + esc(it[f] == null ? "" : it[f]) + '">'; }
+          return '<div class="sp-di' + (dup ? " dup" : "") + '">' +
+            '<div class="sp-dr">' + inp("date", "12/25", "w-d") + inp("time", "시간", "w-t") + inp("merchant", "가맹점", "w-m") + '<button type="button" class="sp-x" data-drm="' + j + '" aria-label="빼기">×</button></div>' +
+            '<div class="sp-dr"><span class="sp-cur">₩</span>' + inp("krw", "원화", "w-k", 1) + inp("amt", "외화", "w-a", 1) + inp("cur", "NOK", "w-c") + "</div>" +
+            '<div class="sp-dr">' + inp("memo", "메모 (선택)", "w-memo") + "</div>" +
+            (dup ? '<small class="sp-dup">중복 의심 — 이미 있는 내역과 날짜·금액이 같아요</small>' : "") + (it.note ? "<small>" + esc(it.note) + "</small>" : "") + "</div>";
+        }).join("") + "</div>" +
+        (d.manual ? '<p><button type="button" class="sp-manual">+ 줄 추가</button></p>' : "") +
+        '<div class="modal-btns"><button type="button" class="sp-back">다시 입력</button><button type="button" class="sp-ok primary"' + (d.items.length && !d.busy ? "" : " disabled") + ">" + (d.busy ? "저장 중…" : d.items.length + "건 추가") + "</button></div>";
+    }
+    sheet.innerHTML = h + "</div>";
+  }
+  function sheetInput(e) {
+    var t = e.target, d = spendDraft;
+    if (t.classList.contains("sp-text")) { d.raw = t.value; return; }
+    var j = t.getAttribute("data-dj");
+    if (j == null || !d.items) return;
     var fld = t.getAttribute("data-df"), v = t.value;
     if (fld === "krw" || fld === "amt") { v = v.replace(/[^\d.\-]/g, ""); v = v === "" ? null : Number(v); }
-    spendDraft.items[Number(j)][fld] = v;
-  });
-  app.addEventListener("click", function (e) {
-    if (!editing) return;
-    var t = e.target;
-    if (t.closest("[data-rmimg]")) { spendDraft.imgs.splice(Number(t.closest("[data-rmimg]").getAttribute("data-rmimg")), 1); spendRerender(); return; }
-    if (t.closest("[data-drm]")) { spendDraft.items.splice(Number(t.closest("[data-drm]").getAttribute("data-drm")), 1); spendRerender(); return; }
-    if (t.closest(".sp-cancel")) { spendDraft = null; spendRerender(); return; }
-    if (t.closest(".sp-del-entry")) {
-      var ei = Number(t.closest(".sp-del-entry").getAttribute("data-ei"));
-      WORK.spend.entries.splice(ei, 1); markDirty(); spendRerender();
-      toast("삭제했어요 · 저장 전이면 「취소」로 되돌릴 수 있어요");
-      return;
-    }
+    d.items[Number(j)][fld] = v;
+  }
+  function sheetChange(e) {
+    var f = e.target.closest(".sp-file input");
+    if (!f) return;
+    var d = spendDraft, files = [].slice.call(f.files || []).slice(0, 6 - d.imgs.length);
+    Promise.all(files.map(shrink)).then(function (list) { d.imgs = d.imgs.concat(list); d.err = ""; paintSheet(); },
+      function () { d.err = "이미지를 읽지 못했어요"; paintSheet(); });
+  }
+  function blank() { return { date: "", time: "", merchant: "", krw: null, amt: null, cur: "", memo: "" }; }
+  function sheetClick(e) {
+    var t = e.target, d = spendDraft;
+    if ((t === sheet && !d.items && !d.busy) || t.closest(".sp-cancel")) { closeSheet(); return; }
+    if (t.closest("[data-rmimg]")) { d.imgs.splice(Number(t.closest("[data-rmimg]").getAttribute("data-rmimg")), 1); paintSheet(); return; }
+    if (t.closest("[data-drm]")) { d.items.splice(Number(t.closest("[data-drm]").getAttribute("data-drm")), 1); paintSheet(); return; }
+    if (t.closest(".sp-back")) { d.items = null; d.memo = ""; d.keys = []; d.manual = false; paintSheet(); return; }
+    if (t.closest(".sp-manual")) { d.manual = true; d.items = (d.items || []).concat([blank()]); paintSheet(); return; }
     if (t.closest(".sp-go")) {
-      var ta = app.querySelector(".sp-text");
-      spendDraft = spendDraft || { imgs: [] };
-      spendDraft.raw = ta ? ta.value.trim() : "";
-      if (!spendDraft.raw && !(spendDraft.imgs || []).length) { spendDraft.err = "승인 문자를 붙여넣거나 캡쳐를 선택해 주세요"; spendRerender(); return; }
-      spendDraft.busy = true; spendDraft.err = ""; spendRerender();
-      api("POST", "/api/parse", { text: spendDraft.raw, images: (spendDraft.imgs || []).map(function (im) { return { data: im.data, type: im.type }; }) }).then(function (r) {
-        spendDraft.busy = false;
-        if (r._status === 200) { spendDraft.items = r.items || []; spendDraft.memo = r.memo || ""; spendDraft.keys = r.imgs || []; if (!spendDraft.items.length) { spendDraft.items = null; spendDraft.err = "거래를 찾지 못했어요" + (r.memo ? " — " + r.memo : ""); } }
-        else if (r._status === 503) spendDraft.err = "자동 인식이 아직 설정되지 않았어요 (Vercel 환경변수 ANTHROPIC_API_KEY 필요)";
-        else if (r._status === 403) spendDraft.err = "편집 로그인이 만료됐어요. 편집을 다시 시작해 주세요";
-        else if (r._status === 413) spendDraft.err = "캡쳐가 너무 커요. 장 수를 줄여 주세요";
-        else spendDraft.err = "인식하지 못했어요" + (r.detail ? " — " + r.detail : "") ;
-        spendRerender();
-      }, function () { spendDraft.busy = false; spendDraft.err = "네트워크를 확인해 주세요"; spendRerender(); });
+      d.raw = d.raw.trim();
+      if (!d.raw && !d.imgs.length) { d.err = "승인 문자를 붙여넣거나 캡쳐를 선택해 주세요"; paintSheet(); return; }
+      d.busy = true; d.err = ""; paintSheet();
+      api("POST", "/api/parse", { text: d.raw, images: d.imgs.map(function (im) { return { data: im.data, type: im.type }; }) }).then(function (r) {
+        d.busy = false;
+        if (r._status === 200) {
+          d.items = (r.items || []).map(function (it) { it.memo = ""; return it; }); d.memo = r.memo || ""; d.keys = r.imgs || [];
+          if (!d.items.length) { d.items = null; d.err = "거래를 찾지 못했어요" + (r.memo ? " — " + r.memo : ""); }
+        }
+        else if (r._status === 503) d.err = "자동 인식이 아직 설정되지 않았어요 (Vercel 환경변수 ANTHROPIC_API_KEY 필요). 「직접 입력」은 쓸 수 있어요";
+        else if (r._status === 403) d.err = "편집 권한이 만료됐어요. 창을 닫고 다시 ＋를 눌러 주세요";
+        else if (r._status === 413) d.err = "캡쳐가 너무 커요. 장 수를 줄여 주세요";
+        else d.err = "인식하지 못했어요" + (r.detail ? " — " + r.detail : "");
+        paintSheet();
+      }, function () { d.busy = false; d.err = "네트워크를 확인해 주세요"; paintSheet(); });
       return;
     }
     if (t.closest(".sp-ok")) {
-      if (!WORK.spend) WORK.spend = { rate: null, entries: [] };
-      if (!WORK.spend.entries) WORK.spend.entries = [];
-      WORK.spend.entries.push({
-        id: "s" + Date.now(), at: new Date().toISOString(), by: store("tt-name") || "",
-        raw: spendDraft.raw || "", imgs: spendDraft.keys || [], memo: spendDraft.memo || "",
-        items: spendDraft.items.map(function (it) {
-          return { date: it.date || "", time: it.time || "", merchant: it.merchant || "", krw: it.krw == null ? null : Number(it.krw), amt: it.amt == null ? null : Number(it.amt), cur: it.amt == null ? "" : (it.cur || "NOK"), card: it.card || "", note: it.note || "" };
-        })
+      var items = d.items.filter(function (it) { return it.merchant || it.krw != null || it.amt != null; });
+      if (!items.length) return;
+      d.busy = true; paintSheet();
+      spendOp({ op: "add", entry: { raw: d.raw, imgs: d.keys || [], memo: d.memo || "", items: items.map(function (it) {
+        return { date: it.date, time: it.time, merchant: it.merchant, krw: it.krw, amt: it.amt, cur: it.amt == null ? "" : (it.cur || "NOK"), card: it.card || "", note: it.note || "", memo: it.memo || "" };
+      }) } }).then(function (ok) {
+        if (ok) { closeSheet(); toast("추가했어요 · " + items.length + "건"); } else { d.busy = false; paintSheet(); }
       });
-      spendDraft = null; markDirty(); spendRerender();
-      toast("추가했어요 · 「저장」을 눌러야 반영돼요");
+    }
+  }
+
+  /* ---------- 항목 ✎: 메모 · 삭제 ---------- */
+  function editSpendItem(eid, idx) {
+    var en = ((DOC.spend && DOC.spend.entries) || []).filter(function (x) { return x.id === eid; })[0];
+    var it = en && en.items[idx];
+    if (!it) return;
+    ensureEditAuth().then(function (ok) {
+      if (!ok) return;
+      dialog(it.merchant || "지출 항목",
+        '<p class="note">' + esc([it.date, it.time].filter(Boolean).join(" ")) + (it.krw != null ? " · " + krw(it.krw) : "") + (it.amt != null ? " · " + nokOr(it.amt, it.cur) : "") + "</p>" +
+        '<label class="field"><span>원화 금액 <em>(카드 청구액 · 비우면 환율 환산)</em></span><input name="krw" inputmode="numeric" value="' + (it.krw != null ? it.krw : "") + '" placeholder="예: 203000"></label>' +
+        '<label class="field"><span>메모</span><textarea name="memo" rows="3" maxlength="500" placeholder="예: 3명 저녁, 팁 포함 · 승민 개인 지출">' + esc(it.memo || "") + "</textarea></label>",
+        [{ label: "항목 삭제", value: "del" }, { label: "취소", value: null }, { label: "저장", value: "__form", primary: true }]
+      ).then(function (v) {
+        if (v === "del") {
+          return dialog("이 항목을 삭제할까요?", "<p>" + esc(it.merchant || "") + "</p><p>변경 이력에는 남아서 되돌릴 수 있어요.</p>", [{ label: "취소", value: null }, { label: "삭제", value: true, primary: true }])
+            .then(function (y) { if (y) spendOp({ op: "delItem", eid: eid, idx: idx }).then(function (ok) { if (ok) toast("삭제했어요"); }); });
+        }
+        if (v && typeof v === "object") spendOp({ op: "memo", eid: eid, idx: idx, memo: v.memo || "", krw: String(v.krw || "").replace(/[^\d\-]/g, "") || null }).then(function (ok) { if (ok) toast("저장했어요"); });
+      });
+    });
+  }
+
+  app.addEventListener("click", function (e) {
+    if (e.target.closest(".sp-fab")) { openSpendSheet(); return; }
+    var ed = e.target.closest(".sp-edit");
+    if (ed) { editSpendItem(ed.getAttribute("data-eid"), Number(ed.getAttribute("data-idx"))); return; }
+    var de = e.target.closest(".sp-del-entry");
+    if (de && editing) {
+      WORK.spend.entries.splice(Number(de.getAttribute("data-ei")), 1); markDirty();
+      var y = window.scrollY; render(false); window.scrollTo(0, y);
+      toast("삭제했어요 · 저장 전이면 「취소」로 되돌릴 수 있어요");
     }
   });
 
@@ -1591,7 +1662,7 @@
           var b = buttons[Number(btn.getAttribute("data-i"))];
           if (b.value === "__form") {
             var data = {};
-            wrap.querySelectorAll("input[name]").forEach(function (i) { data[i.name] = i.value; });
+            wrap.querySelectorAll("input[name], textarea[name]").forEach(function (i) { data[i.name] = i.value; });
             return close(data);
           }
           close(b.value);
@@ -1642,7 +1713,6 @@
     // 다른 사람이 그 사이 고쳤을 수 있으니 최신 내용으로 시작
     return loadLatest(true).then(function () {
       WORK = clone(DOC);
-      spendDraft = null;
       if (!WORK.spend) WORK.spend = { rate: null, entries: [] };
       editing = true;
       dirty = false;
@@ -2249,7 +2319,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-07.s1";
+  var APP_VERSION = "2026-12-08.s2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

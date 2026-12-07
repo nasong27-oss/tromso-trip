@@ -3,7 +3,7 @@ import { storageReady, editToken, canEdit, editorName, send, readBody } from "./
 
 function attrs(req) {
   const https = (req.headers["x-forwarded-proto"] || "").includes("https");
-  return "; Path=/; SameSite=Lax; Max-Age=2592000" + (https ? "; Secure" : "");
+  return "; Path=/; SameSite=Lax; Max-Age=5184000" + (https ? "; Secure" : "");
 }
 
 export default async function handler(req, res) {

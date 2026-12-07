@@ -852,21 +852,22 @@ a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-c
 .sp-th img { width: 44px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block; }
 .sp-th button, .sp-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
 .sp-x { position: static; }
-.sp-draft { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
-.sp-draft th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 4px 3px; }
-.sp-draft td { padding: 4px 3px; vertical-align: top; border-top: 1px solid var(--line); }
-.sp-draft input { font: inherit; font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); box-sizing: border-box; max-width: 100%; }
-.sp-draft small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-.sp-draft tr.dup small:first-of-type { color: var(--warn); font-weight: 600; }
-@media (max-width: 560px) {
-  .sp-draft thead { display: none; }
-  .sp-draft tr { display: grid; grid-template-columns: auto auto 1fr auto; gap: 4px 6px; padding: 8px 0; border-top: 1px solid var(--line); }
-  .sp-draft td { border: 0; padding: 0; }
-  .sp-draft td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
-  .sp-draft td:nth-child(4), .sp-draft td:nth-child(5) { grid-row: 3; }
-  .sp-draft td:nth-child(4) { grid-column: 1 / 3; }
-  .sp-draft td:nth-child(5) { grid-column: 3 / 4; }
-  .sp-draft td:nth-child(6) { grid-column: 4; grid-row: 1; }
-  .sp-draft td:nth-child(3) input { width: 100% !important; }
-}
-@media print { .sp-in, .sp-del-entry { display: none !important; } }
+.sp-box { max-width: 520px; max-height: 88vh; }
+.sp-box textarea.sp-text { width: 100%; min-height: 120px; box-sizing: border-box; font: inherit; font-size: 16px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical; }
+.sp-box .note button, .sp-manual { font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.sp-draft { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.sp-di { padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; gap: 6px; }
+.sp-di.dup { border-color: var(--warn); }
+.sp-dr { display: flex; gap: 6px; align-items: center; }
+.sp-draft input { font: inherit; font-size: 16px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); box-sizing: border-box; min-width: 0; }
+.sp-draft .w-d { width: 4.6em; } .sp-draft .w-t { width: 4.2em; } .sp-draft .w-m { flex: 1; }
+.sp-draft .w-k { flex: 1.3; } .sp-draft .w-a { flex: 1; } .sp-draft .w-c { width: 3.8em; } .sp-draft .w-memo { flex: 1; }
+.sp-cur { font-size: 13px; color: var(--muted); }
+.sp-di small { font-size: 12px; color: var(--muted); }
+.sp-di small.sp-dup { color: var(--warn); font-weight: 600; }
+.sp-x { flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; }
+.sp-memo { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sp-edit { align-self: flex-end; margin-top: 4px; width: 28px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+.sp-fab { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 30px; font-weight: 300; line-height: 1; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+.field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical; }
+@media print { .sp-fab, .sp-edit, .sp-del-entry { display: none !important; } }
