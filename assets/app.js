@@ -608,7 +608,24 @@
 
   /* ---------- 「+」 추가 창 ---------- */
   var sheet = null, spendDraft = null; // { raw, imgs:[{data,type,url}], items, memo, keys, busy, err }
+  // ＋를 누르는 순간 클립보드를 읽어 둔다 (아이폰은 누른 직후에만 허용 → 「붙여넣기」 말풍선 한 번)
+  function readClipboard() {
+    if (!navigator.clipboard || !navigator.clipboard.read) return Promise.resolve(null);
+    var p;
+    try { p = navigator.clipboard.read(); } catch (e) { return Promise.resolve(null); }
+    return p.then(function (items) {
+      var imgs = [], texts = [];
+      items.forEach(function (it) {
+        var types = it.types || [];
+        var t = types.filter(function (x) { return /^image\//.test(x); })[0];
+        if (t) imgs.push(it.getType(t));
+        else if (types.indexOf("text/plain") >= 0) texts.push(it.getType("text/plain").then(function (b) { return b.text(); }));
+      });
+      return Promise.all([Promise.all(imgs), Promise.all(texts)]).then(function (r) { return { imgs: r[0], text: r[1].join("\n").trim() }; });
+    }).catch(function () { return null; });
+  }
   function openSpendSheet() {
+    var clip = readClipboard();
     ensureEditAuth().then(function (ok) {
       if (!ok) return;
       spendDraft = { raw: "", imgs: [] };
@@ -620,6 +637,13 @@
       sheet.addEventListener("input", sheetInput);
       sheet.addEventListener("change", sheetChange);
       sheet.addEventListener("paste", sheetPaste);
+      clip.then(function (c) {
+        if (!c || !sheet || !spendDraft || spendDraft.items) return;
+        if (c.text && !spendDraft.raw) { spendDraft.raw = c.text.slice(0, 20000); spendDraft.clip = true; }
+        if (c.imgs.length) spendDraft.clip = true;
+        paintSheet();
+        if (c.imgs.length) addImageBlobs(c.imgs);
+      });
     });
   }
   function closeSheet() { if (sheet) sheet.remove(); sheet = null; spendDraft = null; }
@@ -632,6 +656,7 @@
         (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 사진 붙여넣기</button>' : "") +
         '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
         (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
+        (d.clip && !d.err ? '<p class="note sp-clipnote">📋 클립보드 내용을 붙여넣었어요 — 맞는지 확인하고 「인식하기」</p>' : "") +
         (d.err && d.hint ? '<details class="sp-hint"><summary>AI가 본 내용</summary><p>' + esc(d.hint) + "</p></details>" : "") +
         '<p class="note">캡쳐는 최대 6장. 인식 결과는 추가 전에 확인 · 수정할 수 있어요. <button type="button" class="sp-manual">직접 입력</button></p>' +
         '<div class="modal-btns"><button type="button" class="sp-cancel">취소</button><button type="button" class="sp-go primary"' + (d.busy ? " disabled" : "") + ">" + (d.busy ? "인식 중…" : "인식하기") + "</button></div>";
@@ -2364,7 +2389,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s7";
+  var APP_VERSION = "2026-12-08.s8";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
