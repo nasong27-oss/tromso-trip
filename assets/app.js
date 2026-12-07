@@ -548,20 +548,6 @@
       h += "</ul></section>";
     }
 
-    if (entries.length) {
-      h += '<section class="block"><h3 class="block-h">붙여넣은 원본</h3>';
-      entries.forEach(function (en, ei) {
-        var when = en.at ? new Date(en.at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-        var kind = [(en.raw ? "텍스트" : ""), ((en.imgs || []).length ? "캡쳐 " + en.imgs.length + "장" : "")].filter(Boolean).join(" + ");
-        h += '<details class="fold sp-src"><summary><span class="fold-t">' + esc(when) + " · " + esc(kind || "직접 입력") + " · " + (en.items || []).length + '건' + (en.by ? " · " + esc(en.by) : "") + '</span><span class="fold-btn" aria-hidden="true"></span></summary>' +
-          (en.raw ? '<pre class="sp-raw">' + esc(en.raw) + "</pre>" : "") +
-          (en.imgs || []).map(function (k) { var u = "/api/receipt?k=" + encodeURIComponent(k); return '<a href="' + u + '" target="_blank" rel="noopener"><img class="fold-img" src="' + u + '" alt="이용내역 캡쳐" loading="lazy"></a>'; }).join("") +
-          (en.memo ? '<p class="fold-warn">⚠️ ' + esc(en.memo) + "</p>" : "") +
-          (editing ? '<p><button type="button" class="sp-del-entry" data-ei="' + ei + '">이 원본과 항목 ' + (en.items || []).length + "건 삭제</button></p>" : "") +
-          "</details>";
-      });
-      h += "</section>";
-    }
     if (!editing) h += '<button type="button" class="sp-fab" aria-label="지출 추가">+</button>';
     return h;
   }
@@ -764,6 +750,7 @@
       var u = "/api/receipt?k=" + encodeURIComponent(k);
       return '<a href="' + u + '" target="_blank" rel="noopener"><img class="sp-view-img" src="' + u + '" alt="이용내역 캡쳐"></a>';
     }).join("") + (en.raw ? '<pre class="sp-raw">' + esc(en.raw) + "</pre>" : "");
+    if (en.memo) body = '<p class="fold-warn">⚠️ ' + esc(en.memo) + "</p>" + body;
     var others = (en.items || []).length > 1 ? '<p class="note">이 원본에서 ' + en.items.length + "건을 추가했어요</p>" : "";
     dialog("원본", others + body, []).then(function () {});
     var wrap = document.querySelector(".modal:last-of-type"), box = wrap && wrap.querySelector(".modal-box");
@@ -803,12 +790,6 @@
     if (vw) { viewSpendSource(vw.getAttribute("data-eid")); return; }
     var ed = e.target.closest(".sp-edit");
     if (ed) { editSpendItem(ed.getAttribute("data-eid"), Number(ed.getAttribute("data-idx"))); return; }
-    var de = e.target.closest(".sp-del-entry");
-    if (de && editing) {
-      WORK.spend.entries.splice(Number(de.getAttribute("data-ei")), 1); markDirty();
-      var y = window.scrollY; render(false); window.scrollTo(0, y);
-      toast("삭제했어요 · 저장 전이면 「취소」로 되돌릴 수 있어요");
-    }
   });
 
   function optionBox(o, oi) {
@@ -1620,6 +1601,9 @@
       var dp = delBtn.getAttribute("data-del");
       var ks = dp.split("."), idx = Number(ks.pop());
       getPath(WORK, ks.join(".")).splice(idx, 1);
+      // 실 지출: 항목을 다 지우면 그 원본(캡쳐 · 텍스트)도 함께 삭제
+      var sm = dp.match(/^spend\.entries\.(\d+)\.items\.\d+$/);
+      if (sm && !WORK.spend.entries[Number(sm[1])].items.length) WORK.spend.entries.splice(Number(sm[1]), 1);
       markDirty();
       render(false);
       toast("삭제했어요 · 저장 전이면 「취소」로 되돌릴 수 있어요");
@@ -2380,7 +2364,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s6";
+  var APP_VERSION = "2026-12-08.s7";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
