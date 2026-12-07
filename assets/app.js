@@ -631,6 +631,7 @@
       sheet.addEventListener("click", sheetClick);
       sheet.addEventListener("input", sheetInput);
       sheet.addEventListener("change", sheetChange);
+      sheet.addEventListener("paste", sheetPaste);
     });
   }
   function closeSheet() { if (sheet) sheet.remove(); sheet = null; spendDraft = null; }
@@ -638,8 +639,9 @@
     if (!sheet) return;
     var d = spendDraft, h = '<div class="modal-box sp-box" role="dialog" aria-modal="true"><h3>지출 추가</h3>';
     if (!d.items) {
-      h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능)">' + esc(d.raw) + "</textarea>" +
+      h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능) — 복사한 캡쳐 사진도 여기에 붙여넣을 수 있어요">' + esc(d.raw) + "</textarea>" +
         '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
+        (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 사진 붙여넣기</button>' : "") +
         '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
         (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
         '<p class="note">캡쳐는 최대 6장. 인식 결과는 추가 전에 확인 · 수정할 수 있어요. <button type="button" class="sp-manual">직접 입력</button></p>' +
@@ -671,6 +673,34 @@
     if (fld === "krw" || fld === "amt") { v = v.replace(/[^\d.\-]/g, ""); v = v === "" ? null : Number(v); }
     d.items[Number(j)][fld] = v;
   }
+  // 사진 붙여넣기: 입력칸에 붙여넣기(Ctrl/⌘+V · 길게 눌러 붙여넣기) 또는 「📋 사진 붙여넣기」 버튼(클립보드 읽기)
+  function addImageBlobs(blobs) {
+    var d = spendDraft;
+    blobs = blobs.slice(0, 6 - d.imgs.length);
+    if (!blobs.length) { d.err = d.imgs.length >= 6 ? "캡쳐는 최대 6장이에요" : "클립보드에 사진이 없어요"; paintSheet(); return; }
+    Promise.all(blobs.map(shrink)).then(function (list) {
+      var ta = sheet && sheet.querySelector(".sp-text"); if (ta) d.raw = ta.value;
+      d.imgs = d.imgs.concat(list); d.err = ""; paintSheet();
+    }, function () { d.err = "이미지를 읽지 못했어요"; paintSheet(); });
+  }
+  function sheetPaste(e) {
+    var cd = e.clipboardData; if (!cd) return;
+    var blobs = [].slice.call(cd.files || []).filter(function (f) { return /^image\//.test(f.type); });
+    if (!blobs.length) [].slice.call(cd.items || []).forEach(function (it) { if (it.kind === "file" && /^image\//.test(it.type)) { var f = it.getAsFile(); if (f) blobs.push(f); } });
+    if (!blobs.length) return; // 글자 붙여넣기는 그대로
+    e.preventDefault();
+    addImageBlobs(blobs);
+  }
+  function pasteFromClipboard() {
+    navigator.clipboard.read().then(function (items) {
+      var jobs = [];
+      items.forEach(function (it) {
+        var t = (it.types || []).filter(function (x) { return /^image\//.test(x); })[0];
+        if (t) jobs.push(it.getType(t));
+      });
+      return Promise.all(jobs).then(addImageBlobs);
+    }).catch(function () { spendDraft.err = "클립보드를 읽지 못했어요. 입력칸을 길게 눌러 「붙여넣기」 해 보세요"; paintSheet(); });
+  }
   function sheetChange(e) {
     var f = e.target.closest(".sp-file input");
     if (!f) return;
@@ -685,6 +715,7 @@
     if (t.closest("[data-rmimg]")) { d.imgs.splice(Number(t.closest("[data-rmimg]").getAttribute("data-rmimg")), 1); paintSheet(); return; }
     if (t.closest("[data-drm]")) { d.items.splice(Number(t.closest("[data-drm]").getAttribute("data-drm")), 1); paintSheet(); return; }
     if (t.closest(".sp-back")) { d.items = null; d.memo = ""; d.keys = []; d.manual = false; paintSheet(); return; }
+    if (t.closest(".sp-paste")) { pasteFromClipboard(); return; }
     if (t.closest(".sp-manual")) { d.manual = true; d.items = (d.items || []).concat([blank()]); paintSheet(); return; }
     if (t.closest(".sp-go")) {
       d.raw = d.raw.trim();
@@ -2319,7 +2350,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s2";
+  var APP_VERSION = "2026-12-08.s3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

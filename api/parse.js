@@ -40,7 +40,7 @@ const SYSTEM = [
   "입력은 한국 카드사 승인 문자/앱 알림 텍스트 또는 카드 앱 이용내역 캡쳐 화면이다.",
   "실제 거래(승인, 승인취소, 환불)만 뽑고 광고·누적금액·잔여한도·결제예정금액 합계 같은 줄은 빼라.",
   "같은 거래가 화면에 두 번 보이면 한 번만. 승인취소는 원거래와 별도 항목으로 음수 금액.",
-  "숫자를 추측하지 말고, 흐리거나 잘리면 note 에 적어라. 반드시 record_transactions 도구로만 답하라."
+  "숫자를 추측하지 말고, 흐리거나 잘리면 note 에 적어라. 카드 이용내역 상세 화면에 원화 청구액(예: 236,900원)과 현지 금액(예: NOK 1,511.5)이 함께 있으면 krw 에 원화, amount/currency 에 현지 금액. USD 등 중간 환산 금액은 무시. 반드시 record_transactions 도구를 호출해서 답하라 (도구를 못 쓰면 같은 구조의 JSON 만 출력)."
 ].join(" ");
 
 export default async function handler(req, res) {
@@ -68,15 +68,23 @@ export default async function handler(req, res) {
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: MODEL(), max_tokens: 4096, system: SYSTEM,
-        tools: [TOOL], tool_choice: { type: "tool", name: TOOL.name },
+        tools: [TOOL], tool_choice: { type: "auto" },
         messages: [{ role: "user", content }]
       }),
       signal: AbortSignal.timeout(55000)
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return send(res, 502, { error: "ai", detail: String((j.error && j.error.message) || r.status).slice(0, 200) });
+    // 일부 모델은 도구 강제(tool_choice: tool)를 지원하지 않아 auto 로 요청 → 도구 호출이 없으면 본문 JSON 을 읽는다
     const use = (j.content || []).find((c) => c.type === "tool_use");
-    const out = (use && use.input) || {};
+    let out = (use && use.input) || null;
+    if (!out) {
+      const txt = (j.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+      const m = txt.match(/\{[\s\S]*\}/);
+      try { out = m ? JSON.parse(m[0]) : null; } catch (e) { out = null; }
+      if (out && !out.transactions && Array.isArray(out.items)) out.transactions = out.items;
+    }
+    out = out || {};
 
     // 캡쳐 원본 보관 (인식이 끝난 뒤에만)
     const imgs = [];
