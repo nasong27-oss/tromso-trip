@@ -871,3 +871,4 @@ a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-c
 .sp-fab { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 30px; font-weight: 300; line-height: 1; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
 .field textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); resize: vertical; }
 @media print { .sp-fab, .sp-edit, .sp-del-entry { display: none !important; } }
+.sp-hint { font-size: 12.5px; color: var(--muted); margin: -4px 0 8px; } .sp-hint summary { cursor: pointer; } .sp-hint p { margin: 6px 0 0; line-height: 1.5; }

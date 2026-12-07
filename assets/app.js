@@ -644,6 +644,7 @@
         (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 사진 붙여넣기</button>' : "") +
         '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
         (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
+        (d.err && d.hint ? '<details class="sp-hint"><summary>AI가 본 내용</summary><p>' + esc(d.hint) + "</p></details>" : "") +
         '<p class="note">캡쳐는 최대 6장. 인식 결과는 추가 전에 확인 · 수정할 수 있어요. <button type="button" class="sp-manual">직접 입력</button></p>' +
         '<div class="modal-btns"><button type="button" class="sp-cancel">취소</button><button type="button" class="sp-go primary"' + (d.busy ? " disabled" : "") + ">" + (d.busy ? "인식 중…" : "인식하기") + "</button></div>";
     } else {
@@ -725,7 +726,7 @@
         d.busy = false;
         if (r._status === 200) {
           d.items = (r.items || []).map(function (it) { it.memo = ""; return it; }); d.memo = r.memo || ""; d.keys = r.imgs || [];
-          if (!d.items.length) { d.items = null; d.err = "거래를 찾지 못했어요" + (r.memo ? " — " + r.memo : ""); }
+          if (!d.items.length) { d.items = null; d.err = "거래를 찾지 못했어요. 카드 이용내역 화면이 맞는지 썸네일을 확인해 주세요"; d.hint = r.memo || ""; } else d.hint = "";
         }
         else if (r._status === 503) d.err = "자동 인식이 아직 설정되지 않았어요 (Vercel 환경변수 ANTHROPIC_API_KEY 필요). 「직접 입력」은 쓸 수 있어요";
         else if (r._status === 403) d.err = "편집 권한이 만료됐어요. 창을 닫고 다시 ＋를 눌러 주세요";
@@ -2350,7 +2351,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s3";
+  var APP_VERSION = "2026-12-08.s4";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
