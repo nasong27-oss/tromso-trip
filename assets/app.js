@@ -542,8 +542,8 @@
           (editing ? '<span class="sp-memo">📝 ' + E(p + ".memo", { plain: true, ph: "메모" }) + "</span>" : (it.memo ? '<span class="sp-memo">📝 ' + esc(it.memo) + "</span>" : "")) + "</div>" +
           '<div class="sp-r"><b>' + main + "</b>" + (sub ? "<em>" + sub + "</em>" : "") +
           (editing ? "" : '<span class="sp-acts">' +
-            (r.src ? '<button type="button" class="sp-view" data-eid="' + esc(r.eid) + '" aria-label="원본 보기">' + (r.src === "img" ? "🖼" : "📄") + "</button>" : "") +
-            '<button type="button" class="sp-edit" data-eid="' + esc(r.eid) + '" data-idx="' + r.ii + '" aria-label="메모 · 수정">✎</button></span>') + "</div></li>";
+            (r.src ? '<button type="button" class="sp-view" data-eid="' + esc(r.eid) + '" aria-label="원본 보기" title="원본 보기">' + (r.src === "img" ? IC_IMG : IC_TXT) + "</button>" : "") +
+            '<button type="button" class="sp-edit" data-eid="' + esc(r.eid) + '" data-idx="' + r.ii + '" aria-label="메모 · 수정" title="메모 · 수정">' + IC_EDIT + "</button></span>") + "</div></li>";
       });
       h += "</ul></section>";
     }
@@ -750,7 +750,13 @@
     }
   }
 
-  /* ---------- 항목 🖼: 붙여넣은 원본(캡쳐 · 텍스트) 바로 보기 ---------- */
+  /* ---------- 항목 원본 보기 · 수정 아이콘 (선 아이콘) ---------- */
+  var SVG0 = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var IC_IMG = SVG0 + '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>';
+  var IC_TXT = SVG0 + '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  var IC_EDIT = SVG0 + '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+
+  /* ---------- 항목 원본: 붙여넣은 캡쳐 · 텍스트 바로 보기 ---------- */
   function viewSpendSource(eid) {
     var en = ((D().spend && D().spend.entries) || []).filter(function (x) { return x.id === eid; })[0];
     if (!en) return;
@@ -759,8 +765,14 @@
       return '<a href="' + u + '" target="_blank" rel="noopener"><img class="sp-view-img" src="' + u + '" alt="이용내역 캡쳐"></a>';
     }).join("") + (en.raw ? '<pre class="sp-raw">' + esc(en.raw) + "</pre>" : "");
     var others = (en.items || []).length > 1 ? '<p class="note">이 원본에서 ' + en.items.length + "건을 추가했어요</p>" : "";
-    dialog("원본", others + body, [{ label: "닫기", value: null, primary: true }]).then(function () {});
-    var box = document.querySelector(".modal:last-child .modal-box"); if (box) box.classList.add("sp-view-box");
+    dialog("원본", others + body, []).then(function () {});
+    var wrap = document.querySelector(".modal:last-of-type"), box = wrap && wrap.querySelector(".modal-box");
+    if (!box) return;
+    box.classList.add("sp-view-box");
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "sp-close"; x.setAttribute("aria-label", "닫기"); x.innerHTML = "&times;";
+    x.addEventListener("click", function () { wrap.__resolve(null); });
+    box.querySelector("h3").appendChild(x);
   }
 
   /* ---------- 항목 ✎: 메모 · 삭제 ---------- */
@@ -2368,7 +2380,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s5";
+  var APP_VERSION = "2026-12-08.s6";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
