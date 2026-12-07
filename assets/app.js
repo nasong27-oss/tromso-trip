@@ -507,7 +507,7 @@
       (en.items || []).forEach(function (it, ii) {
         var k = itemKrw(it, rate.v);
         total += k.v; if (k.est) est++; if (k.none) none++;
-        rows.push({ it: it, k: k, ei: ei, ii: ii, eid: en.id, key: dateKey(it.date) + (it.time || "99:99") });
+        rows.push({ it: it, k: k, ei: ei, ii: ii, eid: en.id, src: (en.imgs || []).length ? "img" : (en.raw ? "txt" : ""), key: dateKey(it.date) + (it.time || "99:99") });
       });
     });
     rows.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
@@ -541,7 +541,9 @@
           (meta ? "<small>" + meta + "</small>" : "") +
           (editing ? '<span class="sp-memo">📝 ' + E(p + ".memo", { plain: true, ph: "메모" }) + "</span>" : (it.memo ? '<span class="sp-memo">📝 ' + esc(it.memo) + "</span>" : "")) + "</div>" +
           '<div class="sp-r"><b>' + main + "</b>" + (sub ? "<em>" + sub + "</em>" : "") +
-          (editing ? "" : '<button type="button" class="sp-edit" data-eid="' + esc(r.eid) + '" data-idx="' + r.ii + '" aria-label="메모 · 수정">✎</button>') + "</div></li>";
+          (editing ? "" : '<span class="sp-acts">' +
+            (r.src ? '<button type="button" class="sp-view" data-eid="' + esc(r.eid) + '" aria-label="원본 보기">' + (r.src === "img" ? "🖼" : "📄") + "</button>" : "") +
+            '<button type="button" class="sp-edit" data-eid="' + esc(r.eid) + '" data-idx="' + r.ii + '" aria-label="메모 · 수정">✎</button></span>') + "</div></li>";
       });
       h += "</ul></section>";
     }
@@ -748,6 +750,19 @@
     }
   }
 
+  /* ---------- 항목 🖼: 붙여넣은 원본(캡쳐 · 텍스트) 바로 보기 ---------- */
+  function viewSpendSource(eid) {
+    var en = ((D().spend && D().spend.entries) || []).filter(function (x) { return x.id === eid; })[0];
+    if (!en) return;
+    var body = (en.imgs || []).map(function (k) {
+      var u = "/api/receipt?k=" + encodeURIComponent(k);
+      return '<a href="' + u + '" target="_blank" rel="noopener"><img class="sp-view-img" src="' + u + '" alt="이용내역 캡쳐"></a>';
+    }).join("") + (en.raw ? '<pre class="sp-raw">' + esc(en.raw) + "</pre>" : "");
+    var others = (en.items || []).length > 1 ? '<p class="note">이 원본에서 ' + en.items.length + "건을 추가했어요</p>" : "";
+    dialog("원본", others + body, [{ label: "닫기", value: null, primary: true }]).then(function () {});
+    var box = document.querySelector(".modal:last-child .modal-box"); if (box) box.classList.add("sp-view-box");
+  }
+
   /* ---------- 항목 ✎: 메모 · 삭제 ---------- */
   function editSpendItem(eid, idx) {
     var en = ((DOC.spend && DOC.spend.entries) || []).filter(function (x) { return x.id === eid; })[0];
@@ -772,6 +787,8 @@
 
   app.addEventListener("click", function (e) {
     if (e.target.closest(".sp-fab")) { openSpendSheet(); return; }
+    var vw = e.target.closest(".sp-view");
+    if (vw) { viewSpendSource(vw.getAttribute("data-eid")); return; }
     var ed = e.target.closest(".sp-edit");
     if (ed) { editSpendItem(ed.getAttribute("data-eid"), Number(ed.getAttribute("data-idx"))); return; }
     var de = e.target.closest(".sp-del-entry");
@@ -2351,7 +2368,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s4";
+  var APP_VERSION = "2026-12-08.s5";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
