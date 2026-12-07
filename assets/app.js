@@ -81,9 +81,9 @@
     { id: "car", label: "렌터카" },
     { id: "picks", label: "추천", subs: ["picks", "eat"] },
     { id: "info", label: "추가 정보" },
-    { id: "cost", label: "비용 상세" }
+    { id: "cost", label: "비용", subs: ["cost", "spend"] }
   ];
-  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", picks: "가볼 곳", eat: "식당 · 카페" };
+  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", picks: "가볼 곳", eat: "식당 · 카페", cost: "예상 비용", spend: "실 지출 (정산용)" };
   // 스와이프 · 인쇄 순서: 묶음 안 하위 화면까지 펼친 목록
   var FLAT = [];
   TABS.forEach(function (t) { (t.subs || [t.id]).forEach(function (s) { FLAT.push({ id: s, label: t.subs ? SUB_LABEL[s] : t.label, group: t.id }); }); });
@@ -448,7 +448,7 @@
     var STATUS = { paid: ["결제 완료", "ok"], due: ["결제 예정", "pend"], onsite: ["현지 결제", "pend"], self: ["개별 예약", "tbd"], tbd: ["추가 예정", "tbd"], "": ["상태 미기재", "none"] };
     var n = Number(T.travelers) || 1;
 
-    var h = staticHead("COST", "비용 상세", "환율 변경에 따라 약간 변동 가능");
+    var h = staticHead("COST", "예상 비용", "환율 변경에 따라 약간 변동 가능");
     h += '<div class="total per-person"><div><span class="total-k">1인당 (확정분)</span><span class="total-v serif">' + krw(total / n) + "</span></div>" +
       '<div><span class="total-k">총 비용 · ' + n + '명</span><span class="total-v small">' + krw(total) + "</span></div></div>";
 
@@ -471,6 +471,213 @@
     h += '<p class="note">' + (editing ? "금액은 숫자만 입력 (쉼표는 자동 처리). 합계는 저장 후 다시 계산돼요." : "MOXY는 각자 개별 예약이라 합계에서 빠져 있어요. 렌터카는 픽업 시 현지에서 결제해요.") + "</p>";
     return h;
   }
+
+  /* ---------- 실 지출 (정산용) ----------
+     편집 모드에서 카드 승인 문자를 붙여넣거나 이용내역 캡쳐를 올리면 /api/parse(Claude API)가 거래를 뽑아 준다.
+     확인 화면에서 고친 뒤 「내역에 추가」 → 평소처럼 「저장」. 원본(텍스트 · 캡쳐)은 항목마다 접어서 보관 */
+  var spendDraft = null; // { raw, imgs:[{data,type,url}], items, memo, busy, err }
+  var WD = ["일", "월", "화", "수", "목", "금", "토"];
+  function spendRate(T) {
+    var r = Number(T.spend && T.spend.rate);
+    if (r > 0) return { v: r, auto: false };
+    var k = 0, n = 0;
+    ((T.cost && T.cost.items) || []).forEach(function (i) { if (i.krw && i.nok) { k += Number(i.krw); n += Number(i.nok); } });
+    return { v: n ? Math.round(k / n * 10) / 10 : 140, auto: true };
+  }
+  function itemKrw(it, rate) {
+    if (it.krw != null && it.krw !== "") return { v: Number(it.krw), est: false };
+    if (it.amt != null && (it.cur || "NOK") === "NOK") return { v: Number(it.amt) * rate, est: true };
+    return { v: 0, est: false, none: true };
+  }
+  function dateKey(d) { // "12/25" → 정렬용 (12월 → 2026, 1월 → 2027)
+    var m = String(d || "").match(/(\d{1,2})\D+(\d{1,2})/);
+    if (!m) return "9999";
+    var mo = Number(m[1]), da = Number(m[2]);
+    return (mo >= 6 ? "2026" : "2027") + ("0" + mo).slice(-2) + ("0" + da).slice(-2);
+  }
+  function dateLabel(k) {
+    if (k === "9999") return "날짜 미상";
+    var dt = new Date(Number(k.slice(0, 4)), Number(k.slice(4, 6)) - 1, Number(k.slice(6)));
+    return Number(k.slice(4, 6)) + "/" + Number(k.slice(6)) + " (" + WD[dt.getDay()] + ")";
+  }
+  function viewSpend() {
+    var T = D(), S = T.spend || { entries: [] }, entries = S.entries || [];
+    var n = Number(T.travelers) || 1, rate = spendRate(T);
+    var rows = [], total = 0, est = 0, none = 0;
+    entries.forEach(function (en, ei) {
+      (en.items || []).forEach(function (it, ii) {
+        var k = itemKrw(it, rate.v);
+        total += k.v; if (k.est) est++; if (k.none) none++;
+        rows.push({ it: it, k: k, ei: ei, ii: ii, key: dateKey(it.date) + (it.time || "99:99") });
+      });
+    });
+    rows.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+
+    var h = staticHead("SPEND", "실 지출 (정산용)", "카드 승인내역 · 이용내역 캡쳐를 정리한 실제 지출");
+    h += '<div class="total per-person"><div><span class="total-k">1인당 · ' + n + '명</span><span class="total-v serif">' + krw(total / n) + "</span></div>" +
+      '<div><span class="total-k">현재까지 총 지출 · ' + rows.length + "건</span><span class=\"total-v small\">" + krw(total) + "</span></div></div>";
+    var notes = [];
+    if (est) notes.push("NOK 결제 " + est + "건은 1 NOK = ₩" + rate.v + (rate.auto ? " (예상 비용 기준)" : "") + "로 환산 — 카드 청구 원화가 나오면 원화 칸을 채워 주세요");
+    if (none) notes.push("환산 못 한 다른 통화 " + none + "건은 합계에서 빠져 있어요");
+    if (editing) notes.push('환율 직접 지정: 1 NOK = ₩ ' + E("spend.rate", { kind: "num", plain: true, ph: String(rate.v) }));
+    if (notes.length) h += '<p class="note">' + notes.join("<br>") + "</p>";
+
+    if (editing) h += spendInput();
+    else if (!entries.length) h += '<p class="note">아직 정리된 지출이 없어요. 맨 아래 「편집」에서 카드 승인 문자를 붙여넣거나 이용내역 캡쳐를 올리면 자동으로 정리돼요.</p>';
+
+    if (rows.length) {
+      h += '<section class="block"><h3 class="block-h">지출 내역</h3><ul class="sp-list">';
+      var last = null, dayTot = {};
+      rows.forEach(function (r) { var d = r.key.slice(0, 8); dayTot[d] = (dayTot[d] || 0) + r.k.v; });
+      rows.forEach(function (r) {
+        var d = r.key.slice(0, 8), it = r.it, p = "spend.entries." + r.ei + ".items." + r.ii;
+        if (d !== last) { h += '<li class="sp-day"><span>' + dateLabel(d) + "</span><b>" + krw(dayTot[d]) + "</b></li>"; last = d; }
+        var neg = r.k.v < 0;
+        var main = editing ? "₩ " + E(p + ".krw", { kind: "num", plain: true, ph: "원화" }) : (r.k.none ? "—" : (r.k.est ? "≈ " : "") + krw(r.k.v));
+        var sub = editing ? E(p + ".amt", { kind: "num", plain: true, ph: "외화" }) + " " + E(p + ".cur", { plain: true, ph: "NOK" })
+          : (it.amt != null ? nokOr(it.amt, it.cur) : "");
+        h += '<li class="sp-row' + (neg ? " neg" : "") + '">' + del(p) +
+          '<div class="sp-l"><span class="sp-t">' + (editing ? E(p + ".date", { plain: true, ph: "12/25" }) + " " : "") + E(p + ".time", { plain: true, ph: "시간" }) + "</span>" +
+          '<span class="sp-m">' + E(p + ".merchant", { plain: true, ph: "가맹점" }) + (neg && !editing ? ' <i class="badge tbd">취소</i>' : "") + "</span>" +
+          ((it.card || it.note || editing) ? '<small>' + E(p + ".card", { plain: true, ph: "카드" }) + (it.card && it.note ? " · " : " ") + E(p + ".note", { plain: true, ph: "메모" }) + "</small>" : "") + "</div>" +
+          '<div class="sp-r"><b>' + main + "</b>" + (sub ? "<em>" + sub + "</em>" : "") + "</div></li>";
+      });
+      h += "</ul></section>";
+    }
+
+    if (entries.length) {
+      h += '<section class="block"><h3 class="block-h">붙여넣은 원본</h3>';
+      entries.forEach(function (en, ei) {
+        var when = en.at ? new Date(en.at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+        var kind = [(en.raw ? "텍스트" : ""), ((en.imgs || []).length ? "캡쳐 " + en.imgs.length + "장" : "")].filter(Boolean).join(" + ");
+        h += '<details class="fold sp-src"><summary><span class="fold-t">' + esc(when) + " · " + esc(kind || "직접 입력") + " · " + (en.items || []).length + '건' + (en.by ? " · " + esc(en.by) : "") + '</span><span class="fold-btn" aria-hidden="true"></span></summary>' +
+          (en.raw ? '<pre class="sp-raw">' + esc(en.raw) + "</pre>" : "") +
+          (en.imgs || []).map(function (k) { var u = "/api/receipt?k=" + encodeURIComponent(k); return '<a href="' + u + '" target="_blank" rel="noopener"><img class="fold-img" src="' + u + '" alt="이용내역 캡쳐" loading="lazy"></a>'; }).join("") +
+          (en.memo ? '<p class="fold-warn">⚠️ ' + esc(en.memo) + "</p>" : "") +
+          (editing ? '<p><button type="button" class="sp-del-entry" data-ei="' + ei + '">이 원본과 항목 ' + (en.items || []).length + "건 삭제</button></p>" : "") +
+          "</details>";
+      });
+      h += "</section>";
+    }
+    return h;
+  }
+  function nokOr(a, cur) { return Number(a).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + " " + esc(cur || "NOK"); }
+
+  function spendInput() {
+    var d = spendDraft;
+    var h = '<section class="block sp-in"><h3 class="block-h">내역 추가</h3>';
+    if (!d || !d.items) {
+      h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능)">' + esc(d ? d.raw : "") + "</textarea>" +
+        '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
+        '<span class="sp-thumbs">' + (d && d.imgs ? d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") : "") + "</span>" +
+        '<button type="button" class="sp-go primary"' + (d && d.busy ? " disabled" : "") + ">" + (d && d.busy ? "인식 중…" : "인식하기") + "</button></div>" +
+        (d && d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
+        '<p class="note">캡쳐는 최대 6장. 인식 결과는 저장 전에 확인 · 수정할 수 있어요.</p>';
+    } else {
+      var have = {};
+      ((D().spend && D().spend.entries) || []).forEach(function (en) { (en.items || []).forEach(function (it) { have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)] = 1; }); });
+      h += '<p class="note">인식 결과 ' + d.items.length + "건 — 틀린 곳은 고치고, 필요 없는 줄은 ×</p>" + (d.memo ? '<p class="fold-warn">⚠️ ' + esc(d.memo) + "</p>" : "") +
+        '<table class="sp-draft"><thead><tr><th>날짜</th><th>시간</th><th>가맹점</th><th>원화</th><th>외화</th><th></th></tr></thead><tbody>' +
+        d.items.map(function (it, j) {
+          var dup = have[dateKey(it.date) + "|" + (it.krw != null ? it.krw : it.amt)];
+          function inp(f, w, num) { return '<input data-dj="' + j + '" data-df="' + f + '"' + (num ? ' inputmode="decimal"' : "") + ' style="width:' + w + '" value="' + esc(it[f] == null ? "" : it[f]) + '">'; }
+          return "<tr" + (dup ? ' class="dup" title="이미 있는 내역과 날짜·금액이 같아요"' : "") + "><td>" + inp("date", "4.2em") + "</td><td>" + inp("time", "3.6em") + "</td><td>" + inp("merchant", "100%") + (dup ? "<small>중복 의심</small>" : "") + (it.note ? "<small>" + esc(it.note) + "</small>" : "") +
+            "</td><td>" + inp("krw", "6em", 1) + "</td><td>" + inp("amt", "4.6em", 1) + inp("cur", "3.8em") + '</td><td><button type="button" class="sp-x" data-drm="' + j + '" aria-label="빼기">×</button></td></tr>';
+        }).join("") + "</tbody></table>" +
+        '<div class="sp-btns"><button type="button" class="sp-cancel">버리기</button><button type="button" class="sp-ok primary"' + (d.items.length ? "" : " disabled") + ">내역에 추가</button></div>";
+    }
+    return h + "</section>";
+  }
+
+  // 캡쳐 → 긴 변 2000px JPEG 로 줄여서 전송 (휴대폰 캡쳐도 1장 수백 KB)
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var fr = new FileReader();
+      fr.onerror = no;
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = no;
+        img.onload = function () {
+          var sc = Math.min(1, 2000 / Math.max(img.width, img.height));
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          var url = c.toDataURL("image/jpeg", 0.82);
+          ok({ url: url, data: url.split(",")[1], type: "image/jpeg" });
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function spendRerender() {
+    var y = window.scrollY; render(false); window.scrollTo(0, y);
+  }
+  app.addEventListener("change", function (e) {
+    var f = e.target.closest(".sp-file input");
+    if (!f || !editing) return;
+    var ta = app.querySelector(".sp-text");
+    spendDraft = spendDraft || { imgs: [] };
+    spendDraft.raw = ta ? ta.value : spendDraft.raw;
+    spendDraft.imgs = spendDraft.imgs || [];
+    var files = [].slice.call(f.files || []).slice(0, 6 - spendDraft.imgs.length);
+    Promise.all(files.map(shrink)).then(function (list) {
+      spendDraft.imgs = spendDraft.imgs.concat(list); spendDraft.err = "";
+      spendRerender();
+    }, function () { spendDraft.err = "이미지를 읽지 못했어요"; spendRerender(); });
+  });
+  app.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains("sp-text")) { spendDraft = spendDraft || { imgs: [] }; spendDraft.raw = t.value; return; }
+    var j = t.getAttribute && t.getAttribute("data-dj");
+    if (j == null || !spendDraft || !spendDraft.items) return;
+    var fld = t.getAttribute("data-df"), v = t.value;
+    if (fld === "krw" || fld === "amt") { v = v.replace(/[^\d.\-]/g, ""); v = v === "" ? null : Number(v); }
+    spendDraft.items[Number(j)][fld] = v;
+  });
+  app.addEventListener("click", function (e) {
+    if (!editing) return;
+    var t = e.target;
+    if (t.closest("[data-rmimg]")) { spendDraft.imgs.splice(Number(t.closest("[data-rmimg]").getAttribute("data-rmimg")), 1); spendRerender(); return; }
+    if (t.closest("[data-drm]")) { spendDraft.items.splice(Number(t.closest("[data-drm]").getAttribute("data-drm")), 1); spendRerender(); return; }
+    if (t.closest(".sp-cancel")) { spendDraft = null; spendRerender(); return; }
+    if (t.closest(".sp-del-entry")) {
+      var ei = Number(t.closest(".sp-del-entry").getAttribute("data-ei"));
+      WORK.spend.entries.splice(ei, 1); markDirty(); spendRerender();
+      toast("삭제했어요 · 저장 전이면 「취소」로 되돌릴 수 있어요");
+      return;
+    }
+    if (t.closest(".sp-go")) {
+      var ta = app.querySelector(".sp-text");
+      spendDraft = spendDraft || { imgs: [] };
+      spendDraft.raw = ta ? ta.value.trim() : "";
+      if (!spendDraft.raw && !(spendDraft.imgs || []).length) { spendDraft.err = "승인 문자를 붙여넣거나 캡쳐를 선택해 주세요"; spendRerender(); return; }
+      spendDraft.busy = true; spendDraft.err = ""; spendRerender();
+      api("POST", "/api/parse", { text: spendDraft.raw, images: (spendDraft.imgs || []).map(function (im) { return { data: im.data, type: im.type }; }) }).then(function (r) {
+        spendDraft.busy = false;
+        if (r._status === 200) { spendDraft.items = r.items || []; spendDraft.memo = r.memo || ""; spendDraft.keys = r.imgs || []; if (!spendDraft.items.length) { spendDraft.items = null; spendDraft.err = "거래를 찾지 못했어요" + (r.memo ? " — " + r.memo : ""); } }
+        else if (r._status === 503) spendDraft.err = "자동 인식이 아직 설정되지 않았어요 (Vercel 환경변수 ANTHROPIC_API_KEY 필요)";
+        else if (r._status === 403) spendDraft.err = "편집 로그인이 만료됐어요. 편집을 다시 시작해 주세요";
+        else if (r._status === 413) spendDraft.err = "캡쳐가 너무 커요. 장 수를 줄여 주세요";
+        else spendDraft.err = "인식하지 못했어요" + (r.detail ? " — " + r.detail : "") ;
+        spendRerender();
+      }, function () { spendDraft.busy = false; spendDraft.err = "네트워크를 확인해 주세요"; spendRerender(); });
+      return;
+    }
+    if (t.closest(".sp-ok")) {
+      if (!WORK.spend) WORK.spend = { rate: null, entries: [] };
+      if (!WORK.spend.entries) WORK.spend.entries = [];
+      WORK.spend.entries.push({
+        id: "s" + Date.now(), at: new Date().toISOString(), by: store("tt-name") || "",
+        raw: spendDraft.raw || "", imgs: spendDraft.keys || [], memo: spendDraft.memo || "",
+        items: spendDraft.items.map(function (it) {
+          return { date: it.date || "", time: it.time || "", merchant: it.merchant || "", krw: it.krw == null ? null : Number(it.krw), amt: it.amt == null ? null : Number(it.amt), cur: it.amt == null ? "" : (it.cur || "NOK"), card: it.card || "", note: it.note || "" };
+        })
+      });
+      spendDraft = null; markDirty(); spendRerender();
+      toast("추가했어요 · 「저장」을 눌러야 반영돼요");
+    }
+  });
 
   function optionBox(o, oi) {
     var box = callout("options." + oi, "info");
@@ -766,6 +973,7 @@
   var VIEWS = {
     home: viewHome,
     cost: viewCost,
+    spend: viewSpend,
     stay1: function () { return viewDetail("stay1"); },
     stay2: function () { return viewDetail("stay2", cancelBlock("stay2.cancelBands")); },
     stay3: function () { return viewDetail("stay3"); },
@@ -1434,6 +1642,8 @@
     // 다른 사람이 그 사이 고쳤을 수 있으니 최신 내용으로 시작
     return loadLatest(true).then(function () {
       WORK = clone(DOC);
+      spendDraft = null;
+      if (!WORK.spend) WORK.spend = { rate: null, entries: [] };
       editing = true;
       dirty = false;
       render(false);
@@ -2039,7 +2249,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-11-30.b1";
+  var APP_VERSION = "2026-12-07.s1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

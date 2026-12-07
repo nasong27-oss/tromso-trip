@@ -156,3 +156,40 @@ export async function readBody(req) {
   const s = Buffer.concat(chunks).toString("utf8");
   return s ? JSON.parse(s) : {};
 }
+
+/* ---------- 영수증 · 캡쳐 이미지 (실 지출 탭) ----------
+   문서에는 이미지 자체 대신 보관 위치(key)만 적는다. 로컬은 STORE_DIR 아래 경로, Vercel 은 Blob 주소 */
+export async function putFile(pathname, buf, contentType) {
+  if (process.env.STORE_DIR) {
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    const full = path.join(process.env.STORE_DIR, pathname);
+    await fs.mkdir(path.dirname(full), { recursive: true });
+    await fs.writeFile(full, buf);
+    return pathname;
+  }
+  const { put } = await import("@vercel/blob");
+  const opts = { contentType, addRandomSuffix: true };
+  try { return (await put(pathname, buf, { ...opts, access: "private" })).url; }
+  catch (e) { return (await put(pathname, buf, { ...opts, access: "public" })).url; }
+}
+
+export async function getFile(key) {
+  if (process.env.STORE_DIR) {
+    if (!/^spend\/img\/[\w.-]+$/.test(key)) return null;
+    const fs = await import("node:fs/promises");
+    const path = await import("node:path");
+    try { return { buf: await fs.readFile(path.join(process.env.STORE_DIR, key)), type: "image/jpeg" }; } catch (e) { return null; }
+  }
+  let u;
+  try { u = new URL(key); } catch (e) { return null; }
+  if (u.protocol !== "https:" || !u.hostname.endsWith(".blob.vercel-storage.com") || !u.pathname.startsWith("/spend/img/")) return null;
+  const { get } = await import("@vercel/blob");
+  try {
+    const r = await get(key, { access: "private", useCache: false });
+    if (r && r.statusCode === 200) return { buf: Buffer.from(await new Response(r.stream).arrayBuffer()), type: (r.blob && r.blob.contentType) || "image/jpeg" };
+  } catch (e) { /* public 저장소일 수 있음 */ }
+  const res = await fetch(key, { cache: "no-store" });
+  if (!res.ok) return null;
+  return { buf: Buffer.from(await res.arrayBuffer()), type: res.headers.get("content-type") || "image/jpeg" };
+}
