@@ -608,7 +608,7 @@
 
   /* ---------- 「+」 추가 창 ---------- */
   var sheet = null, spendDraft = null; // { raw, imgs:[{data,type,url}], items, memo, keys, busy, err }
-  // ＋를 누르는 순간 클립보드를 읽어 둔다 (아이폰은 누른 직후에만 허용 → 「붙여넣기」 말풍선 한 번)
+  // 창 안 「📋 클립보드 붙여넣기」: 복사해 둔 사진은 첨부로, 글자는 입력칸으로 (아이폰은 「붙여넣기」 말풍선 한 번)
   function readClipboard() {
     if (!navigator.clipboard || !navigator.clipboard.read) return Promise.resolve(null);
     var p;
@@ -625,7 +625,6 @@
     }).catch(function () { return null; });
   }
   function openSpendSheet() {
-    var clip = readClipboard();
     ensureEditAuth().then(function (ok) {
       if (!ok) return;
       spendDraft = { raw: "", imgs: [] };
@@ -637,13 +636,6 @@
       sheet.addEventListener("input", sheetInput);
       sheet.addEventListener("change", sheetChange);
       sheet.addEventListener("paste", sheetPaste);
-      clip.then(function (c) {
-        if (!c || !sheet || !spendDraft || spendDraft.items) return;
-        if (c.text && !spendDraft.raw) { spendDraft.raw = c.text.slice(0, 20000); spendDraft.clip = true; }
-        if (c.imgs.length) spendDraft.clip = true;
-        paintSheet();
-        if (c.imgs.length) addImageBlobs(c.imgs);
-      });
     });
   }
   function closeSheet() { if (sheet) sheet.remove(); sheet = null; spendDraft = null; }
@@ -653,10 +645,9 @@
     if (!d.items) {
       h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능) — 복사한 캡쳐 사진도 여기에 붙여넣을 수 있어요">' + esc(d.raw) + "</textarea>" +
         '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
-        (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 사진 붙여넣기</button>' : "") +
+        (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 클립보드 붙여넣기</button>' : "") +
         '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
         (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
-        (d.clip && !d.err ? '<p class="note sp-clipnote">📋 클립보드 내용을 붙여넣었어요 — 맞는지 확인하고 「인식하기」</p>' : "") +
         (d.err && d.hint ? '<details class="sp-hint"><summary>AI가 본 내용</summary><p>' + esc(d.hint) + "</p></details>" : "") +
         '<p class="note">캡쳐는 최대 6장. 인식 결과는 추가 전에 확인 · 수정할 수 있어요. <button type="button" class="sp-manual">직접 입력</button></p>' +
         '<div class="modal-btns"><button type="button" class="sp-cancel">취소</button><button type="button" class="sp-go primary"' + (d.busy ? " disabled" : "") + ">" + (d.busy ? "인식 중…" : "인식하기") + "</button></div>";
@@ -705,16 +696,6 @@
     e.preventDefault();
     addImageBlobs(blobs);
   }
-  function pasteFromClipboard() {
-    navigator.clipboard.read().then(function (items) {
-      var jobs = [];
-      items.forEach(function (it) {
-        var t = (it.types || []).filter(function (x) { return /^image\//.test(x); })[0];
-        if (t) jobs.push(it.getType(t));
-      });
-      return Promise.all(jobs).then(addImageBlobs);
-    }).catch(function () { spendDraft.err = "클립보드를 읽지 못했어요. 입력칸을 길게 눌러 「붙여넣기」 해 보세요"; paintSheet(); });
-  }
   function sheetChange(e) {
     var f = e.target.closest(".sp-file input");
     if (!f) return;
@@ -729,7 +710,16 @@
     if (t.closest("[data-rmimg]")) { d.imgs.splice(Number(t.closest("[data-rmimg]").getAttribute("data-rmimg")), 1); paintSheet(); return; }
     if (t.closest("[data-drm]")) { d.items.splice(Number(t.closest("[data-drm]").getAttribute("data-drm")), 1); paintSheet(); return; }
     if (t.closest(".sp-back")) { d.items = null; d.memo = ""; d.keys = []; d.manual = false; paintSheet(); return; }
-    if (t.closest(".sp-paste")) { pasteFromClipboard(); return; }
+    if (t.closest(".sp-paste")) {
+      var ta0 = sheet.querySelector(".sp-text"); if (ta0) d.raw = ta0.value;
+      readClipboard().then(function (c) {
+        if (!c || (!c.imgs.length && !c.text)) { d.err = "클립보드에 붙여넣을 내용이 없어요. 입력칸을 길게 눌러 「붙여넣기」 해 보세요"; paintSheet(); return; }
+        if (c.text) d.raw = (d.raw ? d.raw + "\n" : "") + c.text.slice(0, 20000);
+        d.err = ""; paintSheet();
+        if (c.imgs.length) addImageBlobs(c.imgs);
+      });
+      return;
+    }
     if (t.closest(".sp-manual")) { d.manual = true; d.items = (d.items || []).concat([blank()]); paintSheet(); return; }
     if (t.closest(".sp-go")) {
       d.raw = d.raw.trim();
@@ -2389,7 +2379,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s8";
+  var APP_VERSION = "2026-12-08.s9";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
