@@ -644,7 +644,7 @@
     var d = spendDraft, h = '<div class="modal-box sp-box" role="dialog" aria-modal="true"><h3>지출 추가</h3>';
     if (!d.items) {
       h += '<textarea class="sp-text" placeholder="카드 승인 문자 · 알림을 그대로 붙여넣기 (여러 건 한 번에 가능) — 복사한 캡쳐 사진도 여기에 붙여넣을 수 있어요">' + esc(d.raw) + "</textarea>" +
-        '<div class="sp-btns"><label class="sp-file">📷 캡쳐 선택<input type="file" accept="image/*" multiple hidden></label>' +
+        '<div class="sp-btns"><label class="sp-file">📷 이미지 선택<input type="file" accept="image/*" multiple hidden></label>' +
         (navigator.clipboard && navigator.clipboard.read ? '<button type="button" class="sp-paste">📋 클립보드 붙여넣기</button>' : "") +
         '<span class="sp-thumbs">' + d.imgs.map(function (im, i) { return '<span class="sp-th"><img src="' + im.url + '" alt=""><button type="button" data-rmimg="' + i + '" aria-label="빼기">×</button></span>'; }).join("") + "</span></div>" +
         (d.err ? '<p class="modal-err">' + esc(d.err) + "</p>" : "") +
@@ -2379,7 +2379,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s9";
+  var APP_VERSION = "2026-12-08.s10";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
