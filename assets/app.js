@@ -665,7 +665,7 @@
             (dup ? '<small class="sp-dup">중복 의심 — 이미 있는 내역과 날짜·금액이 같아요</small>' : "") + (it.note ? "<small>" + esc(it.note) + "</small>" : "") + "</div>";
         }).join("") + "</div>" +
         (d.manual ? '<p><button type="button" class="sp-manual">+ 줄 추가</button></p>' : "") +
-        '<div class="modal-btns"><button type="button" class="sp-back">다시 입력</button><button type="button" class="sp-ok primary"' + (d.items.length && !d.busy ? "" : " disabled") + ">" + (d.busy ? "저장 중…" : d.items.length + "건 추가") + "</button></div>";
+        '<div class="modal-btns"><button type="button" class="sp-back">' + (d.manual ? "취소" : "다시 입력") + '</button><button type="button" class="sp-ok primary"' + (d.items.length && !d.busy ? "" : " disabled") + ">" + (d.busy ? "저장 중…" : d.items.length + "건 추가") + "</button></div>";
     }
     sheet.innerHTML = h + "</div>";
   }
@@ -2379,7 +2379,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-08.s10";
+  var APP_VERSION = "2026-12-08.s11";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
