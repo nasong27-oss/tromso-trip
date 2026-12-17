@@ -2007,6 +2007,8 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-aurora-pickle", ops: [
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].list } }
   ]}];
   function migrate(doc) {
     // 새로 생긴 큰 항목(예: 현지 정보)은 저장본에 없으면 기본값을 붙인다
@@ -2382,7 +2384,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.a1";
+  var APP_VERSION = "2026-12-18.a2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
