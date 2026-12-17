@@ -329,6 +329,14 @@
       return "<li" + (/^\s*💬/.test(arr[i] || "") ? ' class="sub"' : "") + ">" + E(p + "." + i) + del(p + "." + i) + "</li>";
     }).join("") + "</ul>" + add(p, "str", "줄 추가");
   }
+  // 외부 미니앱(피클 등)을 페이지 안에 바로 보여주는 카드 — 열면 그때 불러옴 · 안 뜨면 새 탭으로
+  function embedBlock(m) {
+    return '<details class="embed" open><summary><span class="embed-ic" aria-hidden="true">P</span><span class="embed-t"><b>' + esc(m.title || "미니앱") + "</b>" +
+      (m.sub ? "<small>" + esc(m.sub) + "</small>" : "") + '</span><span class="map-toggle">접기</span></summary>' +
+      '<div class="embed-frame"><iframe loading="lazy" title="' + esc(m.title || "미니앱") + '" src="' + esc(m.src) + '" allow="clipboard-write; fullscreen"></iframe></div>' +
+      '<a class="embed-open" href="' + esc(m.src) + '" target="_blank" rel="noopener">화면이 안 보이면 새 탭에서 열기 ↗</a></details>' +
+      '<p class="map-print">📱 <b>' + esc(m.title || "미니앱") + "</b> — " + esc(m.sub || "") + ' · <a href="' + esc(m.src) + '">' + esc(m.src) + "</a></p>";
+  }
   function section(p) {
     var s = getPath(D(), p);
     var body = "";
@@ -342,6 +350,7 @@
       return '<div class="bin"><i style="background:' + esc(r.color) + '"></i><b>' + E(rp + ".label", { plain: true }) + "</b><span>" + E(rp + ".what", { plain: true }) + "</span></div>";
     }).join("") + "</div>" + ((s.note || editing) ? '<p class="note">' + E(p + ".note", { plain: true, ph: "메모 (선택)" }) + "</p>" : "");
     if (s.maps) body += s.maps.map(function (m) { return mapBlock(m); }).join("");
+    if (s.embed && s.embed.src) body += embedBlock(s.embed);
     if (s.details) body += '<details class="more"' + (editing ? " open" : "") + "><summary>전체 목록 보기</summary>" + strList(p + ".details") + "</details>";
     return '<section class="block">' + del(p) + '<h3 class="block-h">' + E(p + ".h", { plain: true }) + "</h3>" + body + "</section>";
   }
@@ -2007,6 +2016,9 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-aurora-pickle-embed", ops: [
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].list } },
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "embed", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].embed } }
   ]}, { id: "2026-12-18-aurora-pickle", ops: [
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].list } }
   ]}];
@@ -2384,7 +2396,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.a2";
+  var APP_VERSION = "2026-12-18.a3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
