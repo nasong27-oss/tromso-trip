@@ -329,12 +329,10 @@
       return "<li" + (/^\s*💬/.test(arr[i] || "") ? ' class="sub"' : "") + ">" + E(p + "." + i) + del(p + "." + i) + "</li>";
     }).join("") + "</ul>" + add(p, "str", "줄 추가");
   }
-  // 외부 미니앱(피클 등)을 페이지 안에 바로 보여주는 카드 — 열면 그때 불러옴 · 안 뜨면 새 탭으로
+  // 외부 미니앱(피클 등) 바로가기 카드 — 임베드는 상대 사이트가 막아서 새 탭으로 연다
   function embedBlock(m) {
-    return '<details class="embed" open><summary><span class="embed-ic" aria-hidden="true">P</span><span class="embed-t"><b>' + esc(m.title || "미니앱") + "</b>" +
-      (m.sub ? "<small>" + esc(m.sub) + "</small>" : "") + '</span><span class="map-toggle">접기</span></summary>' +
-      '<div class="embed-frame"><iframe loading="lazy" title="' + esc(m.title || "미니앱") + '" src="' + esc(m.src) + '" allow="clipboard-write; fullscreen"></iframe></div>' +
-      '<a class="embed-open" href="' + esc(m.src) + '" target="_blank" rel="noopener">화면이 안 보이면 새 탭에서 열기 ↗</a></details>' +
+    return '<a class="embed" href="' + esc(m.src) + '" target="_blank" rel="noopener"><span class="embed-ic" aria-hidden="true">P</span><span class="embed-t"><b>' + esc(m.title || "미니앱") + "</b>" +
+      (m.sub ? "<small>" + esc(m.sub) + "</small>" : "") + '</span><span class="embed-go" aria-hidden="true">↗</span></a>' +
       '<p class="map-print">📱 <b>' + esc(m.title || "미니앱") + "</b> — " + esc(m.sub || "") + ' · <a href="' + esc(m.src) + '">' + esc(m.src) + "</a></p>";
   }
   function section(p) {
@@ -2396,7 +2394,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.a3";
+  var APP_VERSION = "2026-12-18.a4";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
