@@ -329,6 +329,52 @@
       return "<li" + (/^\s*💬/.test(arr[i] || "") ? ' class="sub"' : "") + ">" + E(p + "." + i) + del(p + "." + i) + "</li>";
     }).join("") + "</ul>" + add(p, "str", "줄 추가");
   }
+  /* ---------- 오로라 헌팅 지도 (피클 제작 미니앱을 이 사이트에 맞춰 옮김) ----------
+     지형은 손으로 그린 대략 그림 · 핀/칩을 누르면 아래 설명 · 구글맵 · 버튼이 바뀜 */
+  var HM_SVG = "<defs><radialGradient id=\"hmOcean\" cx=\"30%\" cy=\"25%\" r=\"80%\"><stop offset=\"0%\" stop-color=\"#0b1b33\"/><stop offset=\"100%\" stop-color=\"#060f1e\"/></radialGradient><linearGradient id=\"hmLand\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#17243b\"/><stop offset=\"100%\" stop-color=\"#1e2f4a\"/></linearGradient><linearGradient id=\"hmIsl\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#1a2a44\"/><stop offset=\"100%\" stop-color=\"#152238\"/></linearGradient></defs><rect width=\"400\" height=\"380\" fill=\"url(#hmOcean)\"/><g stroke=\"rgba(148,163,184,.08)\" stroke-width=\".8\"><line x1=\"0\" y1=\"34\" x2=\"400\" y2=\"34\"/><line x1=\"0\" y1=\"170\" x2=\"400\" y2=\"170\"/><line x1=\"0\" y1=\"306\" x2=\"400\" y2=\"306\"/><line x1=\"36\" y1=\"0\" x2=\"36\" y2=\"380\"/><line x1=\"145\" y1=\"0\" x2=\"145\" y2=\"380\"/><line x1=\"255\" y1=\"0\" x2=\"255\" y2=\"380\"/><line x1=\"364\" y1=\"0\" x2=\"364\" y2=\"380\"/></g><g class=\"hm-grat\"><text x=\"6\" y=\"31\">70\u00b0N</text><text x=\"6\" y=\"167\">69.5\u00b0N</text><text x=\"6\" y=\"303\">69\u00b0N</text><text x=\"148\" y=\"12\">19\u00b0E</text><text x=\"258\" y=\"12\">20\u00b0E</text><text x=\"367\" y=\"12\">21\u00b0E</text></g><path d=\"M0 160L28 166L45 182L32 215L18 242L0 250Z\" fill=\"url(#hmIsl)\" stroke=\"rgba(148,163,184,.28)\"/><path d=\"M142 35L172 22L210 34L222 48L216 74L194 94L166 96L146 78L136 52Z\" fill=\"url(#hmIsl)\" stroke=\"rgba(148,163,184,.28)\"/><path d=\"M225 46L246 28L254 44L236 86L220 90Z\" fill=\"url(#hmIsl)\" stroke=\"rgba(148,163,184,.25)\" stroke-width=\".9\"/><path d=\"M38 134L56 112L80 96L96 92L106 80L125 72L136 90L133 116L118 112L114 96L106 115L92 119L108 124L124 132L116 154L88 164L62 158L41 143Z\" fill=\"url(#hmIsl)\" stroke=\"rgba(148,163,184,.34)\" stroke-width=\"1.1\"/><path d=\"M137 116Q144 114 146 127Q144 141 137 140Q133 130 137 116Z\" fill=\"#223656\" stroke=\"rgba(251,191,36,.45)\"/><path d=\"M400 45L355 58L325 88L315 125L348 168L336 176L314 145L298 165L286 198L274 204L279 180L278 148L266 135L276 92L278 54L264 56L248 92L234 127L222 156L214 162L210 130L194 115L172 122L154 134L165 153L178 185L192 218L210 245L204 252L178 242L166 238L164 205L152 178L138 166L122 178L137 216L124 222L101 196L80 185L64 210L52 245L38 290L0 315L0 380L400 380Z\" fill=\"url(#hmLand)\" stroke=\"rgba(148,163,184,.32)\" stroke-width=\"1.1\"/><g fill=\"none\" stroke=\"rgba(226,232,240,.28)\" stroke-width=\"1.2\"><path d=\"M262 74L267 65L272 74M256 96L262 85L268 96M248 118L255 107L262 118M258 138L264 128L270 138\"/><path d=\"M264 62Q252 104 260 144\" stroke-dasharray=\"2 3\" stroke=\"rgba(148,163,184,.35)\"/></g><g stroke=\"rgba(251,113,133,.55)\" stroke-width=\"1.4\" stroke-dasharray=\"5 4\" fill=\"none\"><path d=\"M314.4 289.4L330 276L352 296L378 265L400 242\"/><path d=\"M314.4 289.4L288 312L262 342L235 380\"/><path d=\"M314.4 289.4L332 325L348 380\"/></g><circle cx=\"314.4\" cy=\"289.4\" r=\"2.5\" fill=\"#fb7185\"/><g fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".85\"><path d=\"M141.3 128.9L132.8 116.3L118 118L104 116.8\" stroke=\"#38bdf8\" stroke-width=\"2\"/><path d=\"M141.3 128.9L150 134L165.4 152.9L186.2 203.3L207.6 247L241.9 236.1L250.1 232L283.7 199.3\" stroke=\"#34d399\" stroke-width=\"2.1\"/><path d=\"M283.7 199.3L298 242L320 272L342.2 293.6\" stroke=\"#fb7185\" stroke-width=\"2\"/><path d=\"M207.6 247L214 265L221.8 278.4\" stroke=\"#34d399\" stroke-width=\"1.8\" stroke-dasharray=\"4 2.5\"/><path d=\"M207.6 247L188 275L177.6 297.6L190 314L200.4 321.3\" stroke=\"#34d399\" stroke-width=\"1.8\" stroke-dasharray=\"4 2.5\"/></g><text class=\"hm-water\" x=\"18\" y=\"70\">Norwegian Sea</text><text class=\"hm-water\" x=\"148\" y=\"218\" transform=\"rotate(62 148 218)\">Balsfjorden</text><text class=\"hm-water\" x=\"288\" y=\"138\" transform=\"rotate(-70 288 138)\">Lyngenfjord</text><text class=\"hm-water\" x=\"215\" y=\"114\" transform=\"rotate(-76 215 114)\">Ullsfjorden</text><text class=\"hm-land\" x=\"62\" y=\"142\">KVAL\u00d8YA</text><text class=\"hm-land\" x=\"150\" y=\"64\">RINGVASS\u00d8YA</text><text class=\"hm-land\" x=\"234\" y=\"102\" font-size=\"7.5\">LYNGEN ALPS</text><text class=\"hm-cty\" x=\"355\" y=\"254\">NORWAY</text><text class=\"hm-cty\" x=\"348\" y=\"340\">FINLAND</text><text class=\"hm-cty\" x=\"268\" y=\"366\">SWEDEN</text><g transform=\"translate(14,355)\" stroke=\"rgba(226,232,240,.6)\" stroke-width=\"1.5\"><line x1=\"0\" y1=\"8\" x2=\"54\" y2=\"8\"/><line x1=\"0\" y1=\"4\" x2=\"0\" y2=\"8\"/><line x1=\"27\" y1=\"5\" x2=\"27\" y2=\"8\" stroke-width=\"1.2\"/><line x1=\"54\" y1=\"4\" x2=\"54\" y2=\"8\"/><text class=\"hm-grat\" x=\"0\" y=\"2\" stroke=\"none\">0</text><text class=\"hm-grat\" x=\"44\" y=\"2\" stroke=\"none\">25km</text></g><g transform=\"translate(376,32)\"><polygon points=\"0,-10 4,3 0,0 -4,3\" fill=\"rgba(226,232,240,.65)\"/><text x=\"0\" y=\"13\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"700\" fill=\"rgba(226,232,240,.65)\">N</text></g>";
+  var huntSel = null;
+  function huntSpotHtml(sp) {
+    return '<div class="hm-head"><div><b>' + esc(sp.name) + '</b><small>' + esc(sp.addr) + '</small></div><span class="hm-badge">' + esc(sp.badge) + "</span></div>" +
+      '<p class="hm-desc">' + md(sp.desc || "") + "</p>" +
+      '<div class="hm-gmap"><iframe loading="lazy" title="' + esc(sp.name) + ' 구글맵" src="https://www.google.com/maps?q=' + encodeURIComponent(sp.at) + "&z=" + (sp.z || 11) + '&hl=ko&output=embed"></iframe></div>' +
+      '<div class="hm-acts"><a href="' + esc(sp.place) + '" target="_blank" rel="noopener">📍 장소 보기</a>' +
+      (sp.dir ? '<a class="pri" href="' + esc(sp.dir) + '" target="_blank" rel="noopener">🧭 집결지에서 길찾기</a>' : '<a class="pri" href="' + esc(sp.place) + '" target="_blank" rel="noopener">🧭 구글맵 열기</a>') + "</div>";
+  }
+  function huntMapBlock(m) {
+    var spots = m.spots || [], sel = huntSel || m.sel || (spots[0] && spots[0].id);
+    var cur = spots.filter(function (x) { return x.id === sel; })[0] || spots[0];
+    if (!cur) return "";
+    var pins = spots.map(function (sp) {
+      var st = sp.id === "start";
+      return '<g class="hm-pin' + (sp.id === cur.id ? " on" : "") + '" data-hspot="' + esc(sp.id) + '">' +
+        '<circle class="hm-ring" cx="' + sp.x + '" cy="' + sp.y + '" r="13" stroke="' + esc(sp.color) + '"/>' +
+        '<circle cx="' + sp.x + '" cy="' + sp.y + '" r="' + (st ? 8.5 : 7.5) + '" fill="' + esc(sp.color) + '" stroke="#060b16" stroke-width="2"/>' +
+        '<text x="' + sp.x + '" y="' + (sp.y + 3) + '" text-anchor="middle" font-size="' + (st ? 7 : 8.5) + '" font-weight="800" fill="#060b16">' + esc(sp.tag) + "</text>" +
+        '<text class="hm-lbl" x="' + sp.lx + '" y="' + sp.ly + '">' + esc(sp.short) + '</text><text class="hm-sub" x="' + sp.lx + '" y="' + (sp.ly + 11) + '">' + esc(sp.sub) + "</text></g>";
+    }).join("");
+    var chips = spots.map(function (sp) {
+      return '<button type="button" class="hm-chip' + (sp.id === cur.id ? " on" : "") + '" data-hspot="' + esc(sp.id) + '"><span><i style="background:' + esc(sp.color) + '"></i>' + esc(sp.short) + "</span><small>" + esc(sp.sub) + "</small></button>";
+    }).join("");
+    return '<div class="hm">' +
+      '<div class="hm-top"><b>🌌 ' + esc(m.title || "오로라 헌팅 지도") + '</b><span class="hm-leg"><i style="background:#fbbf24"></i>출발 <i style="background:#38bdf8"></i>해안 <i style="background:#34d399"></i>내륙 <i style="background:#fb7185"></i>핀란드</span></div>' +
+      '<svg class="hm-svg" viewBox="0 0 400 380" role="img" aria-label="트롬쇠 주변 오로라 헌팅 지점 지도">' + HM_SVG + pins + "</svg>" +
+      '<div class="hm-chips">' + chips + "</div>" +
+      '<div class="hm-detail">' + huntSpotHtml(cur) + "</div>" +
+      '<p class="hm-note">지형 · 도로는 대략적인 그림 (피클 제작) — 정확한 위치는 구글맵으로 확인</p></div>' +
+      '<p class="map-print">🗺 <b>오로라 헌팅 지점</b> — ' + spots.map(function (sp) { return esc(sp.short + " " + sp.badge); }).join(" · ") + "</p>";
+  }
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-hspot]");
+    if (!t) return;
+    var hm = t.closest(".hm"), id = t.getAttribute("data-hspot");
+    var sec = ((D().aurora && D().aurora.sections) || []).filter(function (x) { return x && x.huntMap; })[0];
+    var sp = sec && sec.huntMap.spots.filter(function (x) { return x.id === id; })[0];
+    if (!hm || !sp) return;
+    huntSel = id;
+    hm.querySelectorAll("[data-hspot]").forEach(function (el) { el.classList.toggle("on", el.getAttribute("data-hspot") === id); });
+    hm.querySelector(".hm-detail").innerHTML = huntSpotHtml(sp);
+  });
+
   // 외부 미니앱(피클 등) 바로가기 카드 — 임베드는 상대 사이트가 막아서 새 탭으로 연다
   function embedBlock(m) {
     return '<a class="embed" href="' + esc(m.src) + '" target="_blank" rel="noopener"><span class="embed-ic" aria-hidden="true">P</span><span class="embed-t"><b>' + esc(m.title || "미니앱") + "</b>" +
@@ -348,6 +394,7 @@
       return '<div class="bin"><i style="background:' + esc(r.color) + '"></i><b>' + E(rp + ".label", { plain: true }) + "</b><span>" + E(rp + ".what", { plain: true }) + "</span></div>";
     }).join("") + "</div>" + ((s.note || editing) ? '<p class="note">' + E(p + ".note", { plain: true, ph: "메모 (선택)" }) + "</p>" : "");
     if (s.maps) body += s.maps.map(function (m) { return mapBlock(m); }).join("");
+    if (s.huntMap) body += huntMapBlock(s.huntMap);
     if (s.embed && s.embed.src) body += embedBlock(s.embed);
     if (s.details) body += '<details class="more"' + (editing ? " open" : "") + "><summary>전체 목록 보기</summary>" + strList(p + ".details") + "</details>";
     return '<section class="block">' + del(p) + '<h3 class="block-h">' + E(p + ".h", { plain: true }) + "</h3>" + body + "</section>";
@@ -2014,6 +2061,9 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-aurora-huntmap", ops: [
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "huntMap", value: DEFAULT.aurora.sections.filter(function (x) { return x.huntMap; })[0].huntMap } },
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "maps", value: null } }
   ]}, { id: "2026-12-18-aurora-pickle-embed", ops: [
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].list } },
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "embed", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].embed } }
@@ -2394,7 +2444,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.a4";
+  var APP_VERSION = "2026-12-18.a5";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

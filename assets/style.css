@@ -887,3 +887,43 @@ a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-c
 .embed-t small { font-size: 12px; color: var(--muted); }
 .embed-go { font-size: 16px; color: var(--muted); }
 @media print { .embed { display: none !important; } }
+
+/* 오로라 헌팅 지도 (어두운 밤 지도 카드 · 피클 제작 지도를 옮김) */
+.hm { margin: 14px 0 4px; border-radius: 16px; overflow: hidden; background: #0f172a; color: #f1f5f9; border: 1px solid rgba(148,163,184,.25); }
+.hm-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px 8px; }
+.hm-top b { font-size: 14.5px; }
+.hm-leg { font-size: 11px; color: #94a3b8; display: flex; align-items: center; flex-wrap: wrap; }
+.hm-leg i, .hm-chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 8px; }
+.hm-svg { display: block; width: calc(100% - 16px); margin: 0 8px; height: auto; border-radius: 10px; user-select: none; -webkit-user-select: none; background: #06101f; }
+.hm-svg text { font-family: inherit; }
+.hm-grat { font: 7.5px ui-monospace, Menlo, monospace; fill: rgba(148,163,184,.4); }
+.hm-water { font-size: 8.5px; fill: rgba(125,211,252,.45); font-style: italic; }
+.hm-land { font-size: 8.5px; fill: rgba(203,213,225,.38); font-weight: 600; letter-spacing: .06em; }
+.hm-cty { font: 700 8px ui-monospace, Menlo, monospace; fill: rgba(253,164,175,.7); letter-spacing: .08em; }
+.hm-pin { cursor: pointer; }
+.hm-ring { fill: none; stroke-width: 2.2; opacity: 0; transition: opacity .15s; }
+.hm-pin.on .hm-ring { opacity: 1; }
+.hm-lbl { font-size: 10.5px; font-weight: 700; fill: #f8fafc; paint-order: stroke; stroke: #071122; stroke-width: 3.8px; stroke-linejoin: round; }
+.hm-sub { font: 8.6px ui-monospace, Menlo, monospace; fill: #cbd5e1; paint-order: stroke; stroke: #071122; stroke-width: 3.2px; }
+.hm-chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; }
+.hm-chips::-webkit-scrollbar { display: none; }
+.hm-chip { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; min-width: 100px; text-align: left; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(148,163,184,.22); background: #162036; color: #f1f5f9; font: inherit; font-size: 12px; cursor: pointer; }
+.hm-chip span { font-weight: 700; display: flex; align-items: center; }
+.hm-chip span i { margin: 0 5px 0 0; }
+.hm-chip small { font: 11px ui-monospace, Menlo, monospace; color: #94a3b8; }
+.hm-chip.on { border-color: #34d399; background: rgba(52,211,153,.16); }
+.hm-detail { padding: 4px 14px; display: grid; gap: 10px; }
+.hm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hm-head b { display: block; font-size: 16px; }
+.hm-head small { display: block; font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.hm-badge { flex: 0 0 auto; font: 600 11px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 8px; background: rgba(52,211,153,.16); color: #34d399; border: 1px solid rgba(52,211,153,.3); }
+.hm-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: #cbd5e1; }
+.hm-desc a { color: #7dd3fc; }
+.hm-desc strong, .hm-desc b { color: #f1f5f9; }
+.hm-gmap { position: relative; height: 220px; border-radius: 12px; overflow: hidden; background: #0b1220; }
+.hm-gmap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.hm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hm-acts a { display: flex; align-items: center; justify-content: center; padding: 10px 8px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; color: #f1f5f9; background: #162036; border: 1px solid rgba(148,163,184,.22); }
+.hm-acts a.pri { background: #34d399; color: #052e16; border-color: #34d399; }
+.hm-note { margin: 0; padding: 10px 14px 12px; font-size: 11.5px; color: #94a3b8; }
+@media print { .hm { display: none !important; } }
