@@ -77,13 +77,13 @@
   var TABS = [
     { id: "home", label: "일정·핵심 정보" },
     { id: "stay", label: "숙소", subs: ["stay1", "stay2", "stay3"] },
-    { id: "aurora", label: "오로라 투어" },
+    { id: "aurora", label: "오로라 보기", subs: ["aurora", "selfaurora"] },
     { id: "car", label: "렌터카" },
     { id: "picks", label: "추천", subs: ["picks", "eat"] },
     { id: "info", label: "추가 정보" },
     { id: "cost", label: "비용", subs: ["cost", "spend"] }
   ];
-  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", picks: "가볼 곳", eat: "식당 · 카페", cost: "예상 비용", spend: "실 지출 (정산용)" };
+  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", aurora: "오로라 투어", selfaurora: "셀프 오로라 관측", picks: "가볼 곳", eat: "식당 · 카페", cost: "예상 비용", spend: "실 지출 (정산용)" };
   // 스와이프 · 인쇄 순서: 묶음 안 하위 화면까지 펼친 목록
   var FLAT = [];
   TABS.forEach(function (t) { (t.subs || [t.id]).forEach(function (s) { FLAT.push({ id: s, label: t.subs ? SUB_LABEL[s] : t.label, group: t.id }); }); });
@@ -1161,6 +1161,12 @@
     stay2: function () { return viewDetail("stay2", cancelBlock("stay2.cancelBands")); },
     stay3: function () { return viewDetail("stay3"); },
     aurora: function () { return viewDetail("aurora"); },
+    selfaurora: function () {
+      var h = head("selfaurora") + callout("selfaurora.warn");
+      (D().selfaurora.sections || []).forEach(function (_, i) { h += section("selfaurora.sections." + i); });
+      if (editing) h += '<div class="ed-row">' + add("selfaurora.sections", "section", "섹션 추가") + "</div>";
+      return h;
+    },
     car: function () { return viewDetail("car", breakdownBlock("car.breakdown")); },
     picks: viewPicks,
     eat: viewEat,
@@ -2062,6 +2068,9 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-selfaurora", ops: [
+    { copyDefault: ["selfaurora"] },
+    { optionFromDefault: { title: "🌌 투어 없는 맑은 밤 · 직접 오로라 보기", keys: ["items"] } }
   ]}, { id: "2026-12-18-aurora-contact", ops: [
     { insertSections: { p: "aurora.sections", afterH: "출발 전 취소 · 변경 판단", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "연락 · 날씨 나쁠 때"; }) } }
   ]}, { id: "2026-12-18-fjellheisen", ops: [
@@ -2451,7 +2460,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.c2";
+  var APP_VERSION = "2026-12-18.s1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
