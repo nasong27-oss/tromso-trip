@@ -357,6 +357,7 @@
     }).join("");
     return '<div class="hm">' +
       '<div class="hm-top"><b>🌌 ' + esc(m.title || "오로라 헌팅 지도") + '</b><span class="hm-leg"><i style="background:#fbbf24"></i>출발 <i style="background:#38bdf8"></i>해안 <i style="background:#34d399"></i>내륙 <i style="background:#fb7185"></i>핀란드</span></div>' +
+      (m.warn ? '<p class="hm-warn">' + md(m.warn) + "</p>" : "") +
       '<svg class="hm-svg" viewBox="0 0 400 380" role="img" aria-label="트롬쇠 주변 오로라 헌팅 지점 지도">' + HM_SVG + pins + "</svg>" +
       '<div class="hm-chips">' + chips + "</div>" +
       '<div class="hm-detail">' + huntSpotHtml(cur) + "</div>" +
@@ -2061,6 +2062,8 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-aurora-huntmap-warn", ops: [
+    { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "huntMap", value: DEFAULT.aurora.sections.filter(function (x) { return x.huntMap; })[0].huntMap } }
   ]}, { id: "2026-12-18-aurora-huntmap", ops: [
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "huntMap", value: DEFAULT.aurora.sections.filter(function (x) { return x.huntMap; })[0].huntMap } },
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "maps", value: null } }
@@ -2444,7 +2447,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.a5";
+  var APP_VERSION = "2026-12-18.a6";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
