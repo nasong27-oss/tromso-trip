@@ -2136,7 +2136,13 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
-  ]}, { id: "2026-12-18-coop-parking", ops: [
+  ]}, { id: "2026-12-18-dec25-links", ops: [
+    { copyDefault: ["days.1.folds"] }
+  ].concat([["stay1", "마트 · 편의점"], ["info", "첫날 먹을거리 · 연휴 마트"]].reduce(function (ops, kh) {
+    var src = (DEFAULT[kh[0]].sections || []).filter(function (x) { return x.h === kh[1]; })[0];
+    if (src) ["list", "groups"].forEach(function (key) { if (src[key]) ops.push({ sectionSet: { p: kh[0] + ".sections", h: kh[1], key: key, value: src[key] } }); });
+    return ops;
+  }, [])) }, { id: "2026-12-18-coop-parking", ops: [
     { copyDefault: ["days.1.folds"] }
   ].concat([["stay1", "마트 · 편의점"], ["info", "첫날 먹을거리 · 연휴 마트"]].reduce(function (ops, kh) {
     var src = (DEFAULT[kh[0]].sections || []).filter(function (x) { return x.h === kh[1]; })[0];
@@ -2576,7 +2582,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.v5";
+  var APP_VERSION = "2026-12-18.v6";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
