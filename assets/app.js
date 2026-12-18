@@ -80,10 +80,10 @@
     { id: "aurora", label: "오로라 보기", subs: ["aurora", "selfaurora"] },
     { id: "car", label: "렌터카" },
     { id: "picks", label: "추천", subs: ["picks", "eat"] },
-    { id: "info", label: "추가 정보" },
+    { id: "info", label: "추가 정보", subs: ["info", "infomove", "infolife"] },
     { id: "cost", label: "비용", subs: ["cost", "spend"] }
   ];
-  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", aurora: "오로라 투어", selfaurora: "셀프 오로라 관측", picks: "가볼 곳", eat: "식당 · 카페", cost: "예상 비용", spend: "실 지출 (정산용)" };
+  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", aurora: "오로라 투어", selfaurora: "셀프 오로라 관측", picks: "가볼 곳", eat: "식당 · 카페", info: "운전", infomove: "교통 · 연락", infolife: "생활 · 연휴", cost: "예상 비용", spend: "실 지출 (정산용)" };
   // 스와이프 · 인쇄 순서: 묶음 안 하위 화면까지 펼친 목록
   var FLAT = [];
   TABS.forEach(function (t) { (t.subs || [t.id]).forEach(function (s) { FLAT.push({ id: s, label: t.subs ? SUB_LABEL[s] : t.label, group: t.id }); }); });
@@ -103,6 +103,10 @@
       .replace(/\[([^\]]+)\]\(map(?::([^)]+))?\)/g, function (m, label, q) { return mapLink(label, q); })
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, function (m, label, url) { return '<a class="maplink" href="' + url + '" target="_blank" rel="noopener">' + label + "</a>"; })
       .replace(/\[([^\]]+)\]\(#([a-z0-9]+)(?:\?([^)]+))?\)/g, function (m, label, tab, find) {
+        if (tab === "info" && find) {
+          var ih = ((D().info && D().info.sections) || []).filter(function (x) { return x && String(x.h).indexOf(unesc(find)) >= 0; })[0];
+          if (ih) tab = infoGroup(ih.h); else if (/연휴|마트|먹을거리|새해|극야/.test(unesc(find))) tab = "infolife";
+        }
         return '<a class="tablink" href="#' + tab + '"' + (find ? ' data-find="' + find + '"' : "") + ">" + label + " ›</a>";
       });
   }
@@ -416,6 +420,48 @@
   /* =========================================================
      화면별 내용
      ========================================================= */
+  /* ---------- 여행 중 '오늘' 모드 (12/24 – 1/1) ----------
+     트롬쇠 날짜 기준 · 맨 위에 오늘 일정 · 오늘 밤 오로라 · 오늘 마감 한 줄 요약, 오늘 날짜 카드 강조
+     시험: 주소 뒤에 ?today=2026-12-26 */
+  function todayStr() {
+    var q = (location.search.match(/[?&]today=(\d{4}-\d{2}-\d{2})/) || [])[1];
+    if (q) return q;
+    try { return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" }); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function todayStrip(T) {
+    if (editing) return "";
+    var td = todayStr(), di = -1;
+    (T.days || []).forEach(function (d, i) { if (d.date === td) di = i; });
+    if (di < 0) return "";
+    var d = T.days[di], dt = new Date(td + "T12:00:00Z");
+    var plain = function (t) { return md(String(t || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")); };
+    var items = (d.items || []).slice(0, 4).map(function (it) {
+      return "<li>" + (it.time ? '<span class="td-t">' + esc(it.time) + "</span>" : "") + "<span>" + plain(it.text) + "</span></li>";
+    }).join("");
+    var dls = (T.deadlines || []).filter(function (x) {
+      var at = new Date(x.at);
+      return at.toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" }) === td && at.getTime() > Date.now() - 3600e3;
+    }).map(function (x) {
+      var at = new Date(x.at), hm = at.toLocaleTimeString("ko-KR", { timeZone: "Europe/Oslo", hour: "2-digit", minute: "2-digit", hour12: false });
+      return '<a class="td-dl" href="#' + esc(x.tab || "home") + '">⏰ ' + esc(hm) + " " + esc(x.title) + "</a>";
+    }).join("");
+    var night = di > 0 && di < T.days.length - 1 ? '<span class="day-aur td-aur" data-night="' + esc(td) + '"></span>' : "";
+    return '<section class="today-strip" aria-label="오늘">' +
+      '<div class="td-head"><b>오늘 · ' + (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() + " (" + WEEK[dt.getUTCDay()] + ")</b>" + night +
+      '<a class="td-jump" href="#day-' + esc(td) + '" data-jump="day-' + esc(td) + '">일정 카드 ↓</a></div>' +
+      (items ? '<ul class="td-items">' + items + "</ul>" : "") + (dls ? '<div class="td-dls">' + dls + "</div>" : "") + "</section>";
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-jump]");
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute("data-jump"));
+    if (!el) return;
+    e.preventDefault();
+    var top = el.getBoundingClientRect().top + window.scrollY - (document.getElementById("topbar") ? document.getElementById("topbar").offsetHeight : 0) - 12;
+    window.scrollTo(0, top);
+    el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1600);
+  });
+
   function viewHome() {
     var T = D();
     var dd = daysUntil(T.start);
@@ -427,6 +473,8 @@
       '<div class="stat"><span class="stat-v serif">' + ddText + '</span><span class="stat-k">' + (dd > 0 ? '출발까지<span class="dd-range"> · 12/24 – 1/1</span>' : "12/24 – 1/1") + "</span></div>" +
       '<div class="wxn" id="wxNow"></div>' +
       "</div></section>";
+
+    h += todayStrip(T);
 
     h += '<section class="block"><p class="eyebrow">STAY</p><h3 class="block-h big">숙소 ' + T.stays.length + '곳</h3><div class="stay-cards">' +
       T.stays.map(function (s, i) {
@@ -444,7 +492,7 @@
     h += '<section class="block"><p class="eyebrow">ITINERARY</p><h3 class="block-h big">일자별 일정</h3><ol class="days">';
     T.days.forEach(function (d, di) {
       var dt = new Date(d.date + "T12:00:00Z"), dp = "days." + di;
-      h += '<li class="day tone-' + esc(d.tone) + '">' +
+      h += '<li class="day tone-' + esc(d.tone) + (d.date === todayStr() ? " today" : "") + '" id="day-' + esc(d.date) + '">' +
         '<div class="day-date"><span class="day-num serif">' + dt.getUTCDate() + "</span>" +
         '<span class="day-mon">' + MON[dt.getUTCMonth()] + " · " + WEEK[dt.getUTCDay()] + "</span></div>" +
         '<div class="day-body"><span class="tag">' + E(dp + ".tag", { plain: true }) + "</span>" +
@@ -1147,15 +1195,23 @@
     });
     return h;
   }
-  function viewInfo() {
+  // 추가 정보는 하위 탭 3개로 나눠 보여 줌 (데이터는 info.sections 하나 그대로 · 제목으로 분류, 모르는 제목은 생활 · 연휴)
+  function infoGroup(hd) {
+    hd = String(hd || "");
+    if (/겨울 운전|겨울 도로|주차|EasyPark|전기차|충전|운전/.test(hd)) return "info";
+    if (/버스|택시|긴급|연락|공항|교통/.test(hd)) return "infomove";
+    return "infolife";
+  }
+  function viewInfo(sub) {
+    sub = sub || "info";
     var d = D().info;
     if (!d) return staticHead("LOCAL INFO", "추가 정보", "준비 중이에요");
     var h = head("info");
     if (d.notice || editing) h = h.replace(BACK, BACK + '<p class="info-notice">🔄 ' + E("info.notice", { plain: true, ph: "안내 문구" }) + "</p>");
-    h += callout("info.warn");
-    (d.sections || []).forEach(function (_, i) { h += section("info.sections." + i); });
-    if (editing) h += '<div class="ed-row">' + add("info.sections", "section", "섹션 추가") + "</div>";
-    h += '<section class="block"><h3 class="block-h">유용한 링크</h3>' + refs("info.links") + "</section>";
+    if (sub === "infolife") h += callout("info.warn");
+    (d.sections || []).forEach(function (x, i) { if (infoGroup(x && x.h) === sub) h += section("info.sections." + i); });
+    if (editing && sub === "infolife") h += '<div class="ed-row">' + add("info.sections", "section", "섹션 추가") + "</div>";
+    if (sub === "infomove") h += '<section class="block"><h3 class="block-h">유용한 링크</h3>' + refs("info.links") + "</section>";
     return h;
   }
 
@@ -1177,7 +1233,9 @@
     picks: viewPicks,
     eat: viewEat,
     map: viewMap,
-    info: viewInfo
+    info: function () { return viewInfo("info"); },
+    infomove: function () { return viewInfo("infomove"); },
+    infolife: function () { return viewInfo("infolife"); }
   };
 
   /* =========================================================
@@ -1422,7 +1480,7 @@
         el.innerHTML = '🌌 오로라 <b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>";
         el.title = (n.cloud != null ? "밤 구름 " + n.cloud + "%" : "") + (n.kp != null ? " · Kp " + Math.round(n.kp * 10) / 10 : "");
       } else if (night0 - now > 8 * 864e5) {
-        var from = new Date(night0 - 9 * 864e5);
+        var from = new Date(night0 - 8 * 864e5);
         el.innerHTML = '<span class="wxn-m">🌌 오로라 예보 ' + (from.getUTCMonth() + 1) + "/" + from.getUTCDate() + "부터</span>";
       } else el.innerHTML = "";
     });
@@ -2074,6 +2132,11 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-home-slim", ops: [
+    { copyDefault: ["selfaurora.sections"] },
+    { optionFromDefault: { title: "🌌 투어 없는 맑은 밤 · 직접 오로라 보기", keys: ["items"] } },
+    { optionFromDefault: { title: "🚶 가벼운 산책 · Prestvannet 호수", keys: ["items", "maps", "folds"] } },
+    { optionFromDefault: { title: "🏙 시내 관광", keys: ["items", "folds"] } }
   ]}, { id: "2026-12-18-winter-roads", ops: [
     { insertSections: { p: "info.sections", afterH: "겨울 운전 · 전기차", items: DEFAULT.info.sections.filter(function (x) { return x.cards; }) } },
     { copyDefault: ["days.4.folds"] }
@@ -2469,7 +2532,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.n1";
+  var APP_VERSION = "2026-12-18.h1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
