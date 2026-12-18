@@ -929,3 +929,15 @@ a.maplink { color: inherit; text-decoration: underline dotted; text-decoration-c
 @media print { .hm { display: none !important; } }
 .hm-warn { margin: 0 8px 8px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; color: #fde68a; background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.28); }
 .hm-warn strong, .hm-warn b { color: #fef3c7; }
+
+/* 사진 카드 그리드 (겨울 도로 등) */
+.rcards { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 6px; }
+@media (min-width: 720px) { .rcards { grid-template-columns: 1fr 1fr; } }
+.rcard { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); }
+.rcard img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.rcard figcaption { padding: 12px 14px 6px; }
+.rcard figcaption > b { display: block; font-size: 15px; }
+.rcard figcaption > small { display: block; font-size: 12.5px; color: var(--muted); margin: 2px 0 4px; }
+.rcard .list { margin: 6px 0 0; }
+.rcard .list li { font-size: 13.5px; }
+@media print { .rcard img { max-height: 45mm; } .rcards { grid-template-columns: 1fr 1fr; } }

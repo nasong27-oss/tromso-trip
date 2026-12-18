@@ -394,6 +394,12 @@
       var rp = p + ".recycle." + i;
       return '<div class="bin"><i style="background:' + esc(r.color) + '"></i><b>' + E(rp + ".label", { plain: true }) + "</b><span>" + E(rp + ".what", { plain: true }) + "</span></div>";
     }).join("") + "</div>" + ((s.note || editing) ? '<p class="note">' + E(p + ".note", { plain: true, ph: "메모 (선택)" }) + "</p>" : "");
+    if (s.cards) body += '<div class="rcards">' + s.cards.map(function (c, ci) {
+      var cp = p + ".cards." + ci;
+      return '<figure class="rcard">' + (c.img ? '<a href="' + esc(c.img) + '" target="_blank" rel="noopener"><img src="' + esc(c.img) + '" alt="' + esc(c.title || "") + '" loading="lazy"></a>' : "") +
+        '<figcaption><b>' + E(cp + ".title", { plain: true }) + "</b>" + (c.sub || editing ? "<small>" + E(cp + ".sub", { plain: true }) + "</small>" : "") +
+        (c.list ? strList(cp + ".list") : "") + "</figcaption></figure>";
+    }).join("") + "</div>";
     if (s.maps) body += s.maps.map(function (m) { return mapBlock(m); }).join("");
     if (s.huntMap) body += huntMapBlock(s.huntMap);
     if (s.embed && s.embed.src) body += embedBlock(s.embed);
@@ -2068,6 +2074,9 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-winter-roads", ops: [
+    { insertSections: { p: "info.sections", afterH: "겨울 운전 · 전기차", items: DEFAULT.info.sections.filter(function (x) { return x.cards; }) } },
+    { copyDefault: ["days.4.folds"] }
   ]}, { id: "2026-12-18-selfaurora", ops: [
     { copyDefault: ["selfaurora"] },
     { optionFromDefault: { title: "🌌 투어 없는 맑은 밤 · 직접 오로라 보기", keys: ["items"] } }
@@ -2460,7 +2469,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.s1";
+  var APP_VERSION = "2026-12-18.r1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
