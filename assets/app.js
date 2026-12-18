@@ -2136,6 +2136,8 @@
   ]}, { id: "2026-12-18-aurora-routes", ops: [
     { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "흐린 날 관측 확률" || x.h === "오로라 헌팅 이동 경로 (편도)"; }) } },
     { insertSections: { p: "aurora.sections", afterH: "취소 · 환불", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "출발 전 취소 · 변경 판단"; }) } }
+  ]}, { id: "2026-12-18-dec25-summary", ops: [
+    { copyDefault: ["days.1.folds"] }
   ]}, { id: "2026-12-18-checkin-15", ops: [
     { copyDefault: ["days.1.items", "stay1.facts", "stay1.warn"] },
     { replaceStr: { contains: "Airbnb 15:00 조기 체크인 최종 확인", to: "Airbnb 15:00 조기 체크인 — **확정 ✓** (12/18)" } },
@@ -2561,7 +2563,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.v2";
+  var APP_VERSION = "2026-12-18.v3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
