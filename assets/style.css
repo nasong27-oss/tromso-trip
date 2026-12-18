@@ -762,12 +762,15 @@ details.fold > summary:active .fold-btn { background: var(--line-2); }
 .eat-m a { color: var(--info); text-decoration: none; font-weight: 600; }
 
 /* 묶음 탭 안의 작은 전환 버튼 (숙소 1·2·3 / 가볼 곳 · 식당) */
-.subnav { display: flex; gap: 6px; margin: 4px 0 18px; padding: 4px; background: var(--line-2); border-radius: 14px; }
-.subnav a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 8px 6px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: 14px; line-height: 1.25; text-align: center; }
+.subnav { display: flex; gap: 4px; margin: 4px 0 18px; padding: 4px; background: var(--paper); border: 1px solid var(--line-strong, rgba(15,23,42,.18)); border-radius: 14px; }
+.subnav a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 9px 6px; border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 14px; line-height: 1.25; text-align: center; transition: background .15s; }
 .subnav a b { font-weight: 600; white-space: nowrap; }
-.subnav a small { font-size: 10.5px; letter-spacing: .08em; opacity: .8; }
-.subnav a.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+.subnav a small { font-size: 10.5px; letter-spacing: .08em; color: var(--muted); }
+.subnav a:not(.on) b::after { content: " ›"; color: var(--muted); font-weight: 500; }
+.subnav a:not(.on):hover, .subnav a:not(.on):active { background: var(--line-2); }
+.subnav a.on { background: var(--ink); color: var(--paper); }
 .subnav a.on b { font-weight: 700; }
+.subnav a.on small { color: var(--paper); opacity: .75; }
 .subnav + .back { margin-top: 0; }
 /* 짐 챙기기 */
 .pack-h { margin: 28px 0 4px; font-size: 16px; font-weight: 700; }
