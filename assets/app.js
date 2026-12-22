@@ -1486,7 +1486,6 @@
     });
     if (!rows) return "";
     return '<section class="aur-sum"><div class="as-h"><b>🌌 밤별 오로라 가능성</b><small>그 밤 숙소 기준 · 30분마다 갱신</small></div><ul>' + rows + "</ul>" +
-      '<p class="as-legend"><span class="wx-c wx-good">좋음</span> 오로라 볼 가능성 · 아래는 그 밤 구름 (☀️ 맑음 · ⛅ 구름 조금 · ☁️ 흐림)</p>' +
       '<p class="as-note">가능성은 구름 + 오로라 활동(Kp, 3일 앞까지) 예보로 판단 · 먼 날은 자주 바뀌어요 · 판단은 <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> 구름 지도와 함께</p></section>';
   }
   function paintNights() {
@@ -2603,7 +2602,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.a4";
+  var APP_VERSION = "2026-12-22.a5";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
