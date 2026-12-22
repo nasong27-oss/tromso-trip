@@ -1226,9 +1226,9 @@
     stay1: function () { return viewDetail("stay1"); },
     stay2: function () { return viewDetail("stay2", cancelBlock("stay2.cancelBands")); },
     stay3: function () { return viewDetail("stay3"); },
-    aurora: function () { return auroraSummary() + viewDetail("aurora"); },
+    aurora: function () { return viewDetail("aurora"); },
     selfaurora: function () {
-      var h = auroraSummary() + head("selfaurora") + callout("selfaurora.warn");
+      var h = head("selfaurora") + callout("selfaurora.warn");
       (D().selfaurora.sections || []).forEach(function (_, i) { h += section("selfaurora.sections." + i); });
       if (editing) h += '<div class="ed-row">' + add("selfaurora.sections", "section", "섹션 추가") + "</div>";
       return h;
@@ -1486,8 +1486,8 @@
     });
     if (!rows) return "";
     return '<section class="aur-sum"><div class="as-h"><b>🌌 밤별 오로라 가능성</b><small>그 밤 숙소 기준 · 30분마다 갱신</small></div><ul>' + rows + "</ul>" +
-      '<p class="as-legend"><span class="wx-c wx-good">좋음</span> 오로라 볼 가능성 · <b>구름 %</b> 그 밤 하늘을 덮는 구름 양 (낮을수록 좋음) · <b>Kp</b> 오로라 활동 세기 (높을수록 좋음)</p>' +
-      '<p class="as-note">구름 예보는 약 9일, Kp는 3일 앞까지만 — 먼 날은 자주 바뀌어요 · 판단은 <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> 구름 지도와 함께</p></section>';
+      '<p class="as-legend"><span class="wx-c wx-good">좋음</span> 오로라 볼 가능성 · 아래는 그 밤 구름 (☀️ 맑음 · ⛅ 구름 조금 · ☁️ 흐림)</p>' +
+      '<p class="as-note">가능성은 구름 + 오로라 활동(Kp, 3일 앞까지) 예보로 판단 · 먼 날은 자주 바뀌어요 · 판단은 <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> 구름 지도와 함께</p></section>';
   }
   function paintNights() {
     var els = document.querySelectorAll(".day-aur[data-night]");
@@ -1501,7 +1501,7 @@
       if (n) {
         var ch = auroraChance(n.cloud, n.kp);
         el.innerHTML = el.getAttribute("data-detail")
-          ? '<b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>" + (n.cloud != null ? '<span class="as-x">구름 ' + n.cloud + "%</span>" : "") + (n.kp != null ? '<span class="as-x">Kp ' + Math.round(n.kp * 10) / 10 + "</span>" : "")
+          ? '<b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>" + (n.cloud != null ? '<span class="as-x">' + (n.cloud < 35 ? "☀️ 맑음" : n.cloud < 70 ? "⛅ 조금" : "☁️ 흐림") + "</span>" : "")
           : '🌌 오로라 <b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>";
         el.title = (n.cloud != null ? "밤 구름 " + n.cloud + "%" : "") + (n.kp != null ? " · Kp " + Math.round(n.kp * 10) / 10 : "");
       } else if (night0 - now > 8 * 864e5) {
@@ -1568,7 +1568,7 @@
     var slide = swipeDir ? " slide-" + swipeDir : "";
     swipeDir = null;
     if (bigMap) { try { bigMap.remove(); } catch (e) { /* 무시 */ } bigMap = null; }
-    app.innerHTML = '<div class="view view-' + id + slide + '">' + subNav(id) + VIEWS[id]() + "</div>";
+    app.innerHTML = '<div class="view view-' + id + slide + '">' + (id === "aurora" || id === "selfaurora" ? auroraSummary() : "") + subNav(id) + VIEWS[id]() + "</div>";
     renderWx();
     paintNights();
     var mf = document.getElementById("mapFold");
@@ -2603,7 +2603,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.a3";
+  var APP_VERSION = "2026-12-22.a4";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

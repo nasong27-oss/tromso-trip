@@ -986,3 +986,5 @@ a.maplink:hover, a.maplink:active { color: var(--info); }
 .as-legend { margin: 8px 0 0; font-size: 11.5px; line-height: 1.6; color: #cbd5e1; }
 .as-legend b { color: #f1f5f9; font-weight: 600; }
 .as-legend .wx-c { font-size: 11px; padding: 0 5px; }
+.as-x { font-size: 10.5px; letter-spacing: 0; }
+.view > .aur-sum { margin: 4px 0 12px; }
