@@ -1044,3 +1044,7 @@ body.compact-top .mini { opacity: 1 !important; pointer-events: auto; }
 .topbar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 0; background: #0a1630; pointer-events: none; }
 .topbar.stuck::before, body.compact-top .topbar::before { height: 200px; }
 html.hv-d .topbar::before { background: var(--paper); }
+/* iPad/iOS Safari 26: 화면 맨 위에 붙은 'fixed' 요소의 색으로 툴바를 칠함 → 바가 붙었을 때만 남색 띠를 고정 */
+.top-tint { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #0a1630; z-index: 19; pointer-events: none; display: none; }
+body.bar-stuck .top-tint, body.compact-top .top-tint { display: block; }
+html.hv-d .top-tint { background: var(--paper); }
