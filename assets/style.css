@@ -1025,3 +1025,12 @@ body.compact-top .mini { opacity: 1 !important; pointer-events: auto; }
 /* 하위 탭 바로 아래 본문 제목을 붙여서 '탭 → 내용' 연결 */
 .subnav + .sec-head, .subnav + .sec-head.compact { margin-top: 0; padding-top: 6px; }
 .view > .subnav { margin-bottom: 10px; }
+
+/* 밤별 오로라 가능성: 사이트 기본 카드 톤으로 (어두운 박스 → 밝은 카드) */
+.aur-sum { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.as-h b { color: var(--ink); }
+.as-h small, .as-p, .as-x, .as-c .wxn-m, .as-note, .as-d { color: var(--muted); }
+.as-d b { color: var(--ink); }
+.as-col { background: var(--paper); border: 1px solid var(--line-2, var(--line)); }
+.as-col.today { background: var(--paper); outline: 2px solid var(--ink); outline-offset: -1px; }
+.as-note a { color: var(--info); }
