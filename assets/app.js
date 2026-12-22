@@ -1581,7 +1581,7 @@
     var id = current();
     document.body.setAttribute("data-tab", id);
     var compact = id !== "home";
-    if (document.body.classList.contains("compact-top") !== compact) { document.body.classList.toggle("compact-top", compact); setTimeout(layoutTop, 0); }
+    if (document.body.classList.contains("compact-top") !== compact) { document.body.classList.toggle("compact-top", compact); layoutTop(); }
     document.body.classList.toggle("editing", editing);
     renderHero();
     var slide = swipeDir ? " slide-" + swipeDir : "";
@@ -1612,7 +1612,7 @@
       if (hit) {
         var top = hit.getBoundingClientRect().top + window.scrollY - (document.getElementById("topbar") ? document.getElementById("topbar").offsetHeight : 0) - 16;
         var de = document.documentElement, pv = de.style.scrollBehavior;
-        de.style.scrollBehavior = "auto"; window.scrollTo(0, top); de.style.scrollBehavior = pv;
+        de.style.scrollBehavior = "auto"; window.scrollTo({ top: top, left: 0, behavior: "instant" }); de.style.scrollBehavior = pv;
         hit.classList.add("flash"); setTimeout(function () { hit.classList.remove("flash"); }, 1600);
         return;
       }
@@ -1623,7 +1623,7 @@
       if (window.scrollY > collapseY || HV === "b") {
         var html = document.documentElement, prev = html.style.scrollBehavior;
         html.style.scrollBehavior = "auto";
-        window.scrollTo(0, collapseY);
+        window.scrollTo({ top: collapseY, left: 0, behavior: "instant" });
         html.style.scrollBehavior = prev;
       }
     }
@@ -2622,7 +2622,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.r5";
+  var APP_VERSION = "2026-12-22.r6";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
