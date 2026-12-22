@@ -1485,7 +1485,8 @@
         '<span class="day-aur as-c" data-night="' + esc(d.date) + '" data-detail="1"></span></li>';
     });
     if (!rows) return "";
-    return '<section class="aur-sum"><div class="as-h"><b>🌌 밤별 오로라 가능성</b><small>그 밤 숙소 기준 (시내 · 캐빈 · MOXY) · 30분마다 갱신</small></div><ul>' + rows + "</ul>" +
+    return '<section class="aur-sum"><div class="as-h"><b>🌌 밤별 오로라 가능성</b><small>그 밤 숙소 기준 · 30분마다 갱신</small></div><ul>' + rows + "</ul>" +
+      '<p class="as-legend"><span class="wx-c wx-good">좋음</span> 오로라 볼 가능성 · <b>구름 %</b> 그 밤 하늘을 덮는 구름 양 (낮을수록 좋음) · <b>Kp</b> 오로라 활동 세기 (높을수록 좋음)</p>' +
       '<p class="as-note">구름 예보는 약 9일, Kp는 3일 앞까지만 — 먼 날은 자주 바뀌어요 · 판단은 <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> 구름 지도와 함께</p></section>';
   }
   function paintNights() {
@@ -1500,7 +1501,7 @@
       if (n) {
         var ch = auroraChance(n.cloud, n.kp);
         el.innerHTML = el.getAttribute("data-detail")
-          ? '<b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>" + (n.cloud != null ? '<span class="as-x">☁︎' + n.cloud + "%</span>" : "") + (n.kp != null ? '<span class="as-x">Kp ' + Math.round(n.kp * 10) / 10 + "</span>" : "")
+          ? '<b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>" + (n.cloud != null ? '<span class="as-x">구름 ' + n.cloud + "%</span>" : "") + (n.kp != null ? '<span class="as-x">Kp ' + Math.round(n.kp * 10) / 10 + "</span>" : "")
           : '🌌 오로라 <b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>";
         el.title = (n.cloud != null ? "밤 구름 " + n.cloud + "%" : "") + (n.kp != null ? " · Kp " + Math.round(n.kp * 10) / 10 : "");
       } else if (night0 - now > 8 * 864e5) {
@@ -2602,7 +2603,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.a2";
+  var APP_VERSION = "2026-12-22.a3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
