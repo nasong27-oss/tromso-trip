@@ -1386,7 +1386,6 @@
     paintHero(collapseY ? Math.min(Math.max(y / collapseY, 0), 1) : 1);
     var on = y >= collapseY - (HV ? 30 : 1);
     if (barEl.classList.contains("stuck") !== on) barEl.classList.toggle("stuck", on);
-    if (document.body.classList.contains("bar-stuck") !== on) document.body.classList.toggle("bar-stuck", on);
   }
   window.addEventListener("scroll", function () {
     // 스크롤하는 동안만 오로라 흔들림을 멈춘다 (클래스는 스크롤 시작·끝에 한 번씩만 바뀜)
