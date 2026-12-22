@@ -1226,9 +1226,9 @@
     stay1: function () { return viewDetail("stay1"); },
     stay2: function () { return viewDetail("stay2", cancelBlock("stay2.cancelBands")); },
     stay3: function () { return viewDetail("stay3"); },
-    aurora: function () { return viewDetail("aurora"); },
+    aurora: function () { return auroraSummary() + viewDetail("aurora"); },
     selfaurora: function () {
-      var h = head("selfaurora") + callout("selfaurora.warn");
+      var h = auroraSummary() + head("selfaurora") + callout("selfaurora.warn");
       (D().selfaurora.sections || []).forEach(function (_, i) { h += section("selfaurora.sections." + i); });
       if (editing) h += '<div class="ed-row">' + add("selfaurora.sections", "section", "섹션 추가") + "</div>";
       return h;
@@ -1470,6 +1470,24 @@
   }
   // 일정 카드: 날짜별 밤 오로라 (그 밤 묵는 숙소 기준 · 구름 예보 닿는 약 9일 전부터)
   function nightPlace(date) { var p = date.split("-"); return wxPlace(Date.UTC(+p[0], +p[1] - 1, +p[2], 17)); }
+  // 오로라 보기 탭 맨 위: 밤별 관측 가능성 요약 (그 밤 숙소 기준 구름 + Kp)
+  var PLACE_SHORT = { "트롬쇠 시내": "시내", "Kvaløya 캐빈": "캐빈", "공항 쪽 (MOXY)": "MOXY" };
+  function auroraSummary() {
+    if (editing) return "";
+    var T = D(), now = Date.now(), rows = "";
+    (T.days || []).forEach(function (d, i) {
+      if (i === 0 || i === T.days.length - 1) return;
+      var p = d.date.split("-"), n0 = Date.UTC(+p[0], +p[1] - 1, +p[2], 17);
+      if (n0 + 8 * 3600e3 < now) return;
+      var dt = new Date(n0), pl = nightPlace(d.date);
+      rows += '<li class="as-row' + (d.date === todayStr() ? " today" : "") + '"><span class="as-d">' + (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() + " (" + WEEK[dt.getUTCDay()] + ")</span>" +
+        '<span class="as-p">' + esc(PLACE_SHORT[pl.name] || pl.name) + (d.date === "2026-12-26" ? " · 투어" : "") + "</span>" +
+        '<span class="day-aur as-c" data-night="' + esc(d.date) + '" data-detail="1"></span></li>';
+    });
+    if (!rows) return "";
+    return '<section class="aur-sum"><div class="as-h"><b>🌌 밤별 오로라 가능성</b><small>그 밤 숙소 기준 구름 + Kp · 30분마다 갱신</small></div><ul>' + rows + "</ul>" +
+      '<p class="as-note">구름 예보는 약 9일, Kp는 3일 앞까지만 — 먼 날은 자주 바뀌어요 · 판단은 <a href="https://www.yr.no" target="_blank" rel="noopener">yr.no</a> 구름 지도와 함께</p></section>';
+  }
   function paintNights() {
     var els = document.querySelectorAll(".day-aur[data-night]");
     if (!els.length) return;
@@ -1481,12 +1499,14 @@
       var c = cache[nightPlace(date).at.join(",")], n = c && (c.nights || []).filter(function (x) { return x.date === date; })[0];
       if (n) {
         var ch = auroraChance(n.cloud, n.kp);
-        el.innerHTML = '🌌 오로라 <b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>";
+        el.innerHTML = el.getAttribute("data-detail")
+          ? '<b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>" + '<span class="as-x">' + [n.cloud != null ? "구름 " + n.cloud + "%" : "", n.kp != null ? "Kp " + Math.round(n.kp * 10) / 10 : ""].filter(Boolean).join(" · ") + "</span>"
+          : '🌌 오로라 <b class="wx-c wx-' + ch.c + '">' + ch.t + "</b>";
         el.title = (n.cloud != null ? "밤 구름 " + n.cloud + "%" : "") + (n.kp != null ? " · Kp " + Math.round(n.kp * 10) / 10 : "");
       } else if (night0 - now > 8 * 864e5) {
         var from = new Date(night0 - 8 * 864e5);
-        el.innerHTML = '<span class="wxn-m">🌌 오로라 예보 ' + (from.getUTCMonth() + 1) + "/" + from.getUTCDate() + "부터</span>";
-      } else el.innerHTML = "";
+        el.innerHTML = '<span class="wxn-m">' + (el.getAttribute("data-detail") ? "" : "🌌 오로라 ") + "예보 " + (from.getUTCMonth() + 1) + "/" + from.getUTCDate() + "부터</span>";
+      } else el.innerHTML = el.getAttribute("data-detail") ? '<span class="wxn-m">불러오는 중…</span>' : "";
     });
   }
   function saveNights(key, b) {
@@ -2582,7 +2602,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-18.v6";
+  var APP_VERSION = "2026-12-22.a1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
