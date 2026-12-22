@@ -1034,3 +1034,7 @@ body.compact-top .mini { opacity: 1 !important; pointer-events: auto; }
 .as-col { background: var(--paper); border: 1px solid var(--line-2, var(--line)); }
 .as-col.today { background: var(--paper); outline: 2px solid var(--ink); outline-offset: -1px; }
 .as-note a { color: var(--info); }
+/* 밤별 오로라 가능성: 은은한 오로라 빛 강조 (기본 카드보다 한 단계) */
+.aur-sum { background: linear-gradient(135deg, color-mix(in srgb, #1d9e75 12%, var(--card)), color-mix(in srgb, #7f77dd 10%, var(--card))); border: 1px solid color-mix(in srgb, #1d9e75 35%, transparent); box-shadow: 0 2px 10px rgba(29,158,117,.08); }
+.as-h b { color: color-mix(in srgb, #0f6e56 70%, var(--ink)); }
+.as-col { background: color-mix(in srgb, var(--paper) 85%, transparent); border-color: color-mix(in srgb, #1d9e75 18%, transparent); }
