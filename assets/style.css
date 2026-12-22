@@ -988,3 +988,35 @@ a.maplink:hover, a.maplink:active { color: var(--info); }
 .as-legend .wx-c { font-size: 11px; padding: 0 5px; }
 .as-x { font-size: 10.5px; letter-spacing: 0; }
 .view > .aur-sum { margin: 4px 0 12px; }
+
+/* ---------- 상단 정리: 큰 사진은 일정 탭에만, 다른 탭은 얇은 띠 ---------- */
+body.compact-top .hero, body.compact-top .cover-a { display: none; }
+body.compact-top .topbar { margin-top: 0; }
+body.compact-top .mini { opacity: 1 !important; pointer-events: auto; }
+#miniWx { color: rgba(255,255,255,.8); }
+.tabs-inner { justify-content: flex-start; }
+@media (max-width: 420px) { .tabs a { padding-left: 8px; padding-right: 8px; } }
+
+/* 오로라: 밤별 요약 + 하위 탭을 한 덩어리로 */
+.aur-top { margin: 4px 0 18px; padding: 10px 10px 10px; border-radius: 14px; background: #0f172a; }
+.aur-top .aur-sum { margin: 0; padding: 2px 2px 0; background: none; border-radius: 0; }
+.aur-top .subnav { margin: 10px 0 0; background: rgba(148,163,184,.10); border-color: rgba(148,163,184,.28); }
+.aur-top .subnav a { color: #e2e8f0; }
+.aur-top .subnav a:not(.on) b::after { color: #94a3b8; }
+.aur-top .subnav a.on { background: #f1f5f9; color: #0f172a; }
+.aur-top .subnav a:not(.on):hover { background: rgba(148,163,184,.15); }
+.aur-top .as-note { font-size: 11px; margin-top: 6px; }
+
+/* 오로라 투어 제목 압축 */
+.sec-head.compact { margin-bottom: 14px; }
+.sec-head.compact .sec-title { font-size: clamp(24px, 6vw, 32px); margin: 0 0 4px; }
+.sec-head.compact .sec-sub { margin: 0 0 8px; }
+.sec-head.compact .refs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* 가이드 › 이동: 바로가기 칩 */
+.jump-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.jump-chips button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.jump-chips button:active { background: var(--line-2); }
+@media print { .jump-chips, .aur-top { display: none !important; } }
+.subnav a:nth-child(4), .subnav a:nth-child(4) ~ a { }
+.subnav:has(> a:nth-child(4)) a { font-size: 13px; padding-left: 2px; padding-right: 2px; }

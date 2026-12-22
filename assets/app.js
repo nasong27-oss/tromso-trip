@@ -75,15 +75,15 @@
 
   // 위 탭 줄. subs가 있으면 한 탭 안에서 작은 버튼으로 나눠 본다 (주소는 #stay1 · #eat 처럼 그대로)
   var TABS = [
-    { id: "home", label: "일정·핵심 정보" },
+    { id: "home", label: "일정" },
     { id: "stay", label: "숙소", subs: ["stay1", "stay2", "stay3"] },
-    { id: "aurora", label: "오로라 보기", subs: ["aurora", "selfaurora"] },
+    { id: "aurora", label: "오로라", subs: ["aurora", "selfaurora"] },
     { id: "car", label: "렌터카" },
-    { id: "picks", label: "추천", subs: ["picks", "eat"] },
-    { id: "info", label: "추가 정보", subs: ["info", "infomove", "infolife"] },
+    { id: "guide", label: "가이드", subs: ["picks", "eat", "info", "infolife"] },
     { id: "cost", label: "비용", subs: ["cost", "spend"] }
   ];
-  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", aurora: "오로라 투어", selfaurora: "셀프 오로라 관측", picks: "가볼 곳", eat: "식당 · 카페", info: "운전", infomove: "교통 · 연락", infolife: "생활 · 연휴", cost: "예상 비용", spend: "실 지출 (정산용)" };
+  var SUB_LABEL = { stay1: "12/25–28 숙소", stay2: "12/28–30 숙소", stay3: "12/30–1/1 숙소", aurora: "오로라 투어", selfaurora: "셀프 오로라 관측", picks: "가볼 곳", eat: "먹을 곳", info: "이동", infolife: "생활 · 연휴", cost: "예상 비용", spend: "실 지출 (정산용)" };
+  var TAB_ALIAS = { infomove: "info" }; // 예전 주소 · 링크 호환
   // 스와이프 · 인쇄 순서: 묶음 안 하위 화면까지 펼친 목록
   var FLAT = [];
   TABS.forEach(function (t) { (t.subs || [t.id]).forEach(function (s) { FLAT.push({ id: s, label: t.subs ? SUB_LABEL[s] : t.label, group: t.id }); }); });
@@ -103,6 +103,7 @@
       .replace(/\[([^\]]+)\]\(map(?::([^)]+))?\)/g, function (m, label, q) { return mapLink(label, q); })
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, function (m, label, url) { return '<a class="maplink" href="' + url + '" target="_blank" rel="noopener">' + label + "</a>"; })
       .replace(/\[([^\]]+)\]\(#([a-z0-9]+)(?:\?([^)]+))?\)/g, function (m, label, tab, find) {
+        label = label.replace(/^(추가 정보|추천) › /, "가이드 › ").replace(/^가이드 › 식당 · 카페 › /, "가이드 › 먹을 곳 › ").replace(/^식당 › /, "먹을 곳 › ");
         if (tab === "info" && find) {
           var ih = ((D().info && D().info.sections) || []).filter(function (x) { return x && String(x.h).indexOf(unesc(find)) >= 0; })[0];
           if (ih) tab = infoGroup(ih.h); else if (/연휴|마트|먹을거리|새해|극야/.test(unesc(find))) tab = "infolife";
@@ -268,8 +269,13 @@
   /* =========================================================
      공통 블록
      ========================================================= */
-  var BACK = '<a class="back" href="#home">← 일정·핵심 정보</a>';
+  var BACK = "<!--back-->"; // 탭 바가 있어 '← 일정' 링크는 없앰 (자리 표시만 남김)
   function head(p) {
+    if (p === "aurora" && !editing) { // 오로라 투어: 머리말 · 부제를 한 줄로 압축
+      var d = D().aurora || {}, ey = String(d.eyebrow || "").replace(/^AURORA\s*·\s*/i, "");
+      return BACK + '<header class="sec-head compact"><h2 class="sec-title">' + esc(d.title || "") + "</h2>" +
+        '<p class="sec-sub">' + esc([ey, d.original].filter(Boolean).join(" · ")) + "</p>" + refs(p + ".refs") + "</header>";
+    }
     return BACK + '<header class="sec-head"><p class="eyebrow">' + E(p + ".eyebrow", { plain: true }) + "</p>" +
       '<h2 class="sec-title">' + E(p + ".title", { plain: true }) + "</h2>" +
       '<p class="sec-sub">' + E(p + ".original", { plain: true, ph: "부제" }) + "</p>" + refs(p + ".refs") + "</header>";
@@ -456,6 +462,13 @@
       (items ? '<ul class="td-items">' + items + "</ul>" : "") + (dls ? '<div class="td-dls">' + dls + "</div>" : "") + "</section>";
   }
   document.addEventListener("click", function (e) {
+    var fb = e.target.closest && e.target.closest("[data-findh]");
+    if (fb) {
+      var want = fb.getAttribute("data-findh");
+      var hd = [].filter.call(document.querySelectorAll("#app .block-h"), function (x) { return x.textContent.indexOf(want) >= 0; })[0];
+      if (hd) { var tb = document.getElementById("topbar"); window.scrollTo(0, hd.getBoundingClientRect().top + window.scrollY - (tb ? tb.offsetHeight : 0) - 12); }
+      return;
+    }
     var a = e.target.closest && e.target.closest("a[data-jump]");
     if (!a) return;
     var el = document.getElementById(a.getAttribute("data-jump"));
@@ -1202,20 +1215,23 @@
   // 추가 정보는 하위 탭 3개로 나눠 보여 줌 (데이터는 info.sections 하나 그대로 · 제목으로 분류, 모르는 제목은 생활 · 연휴)
   function infoGroup(hd) {
     hd = String(hd || "");
-    if (/겨울 운전|겨울 도로|주차|EasyPark|전기차|충전|운전/.test(hd)) return "info";
-    if (/버스|택시|긴급|연락|공항|교통/.test(hd)) return "infomove";
+    if (/긴급|연락처/.test(hd)) return "infolife";
+    if (/겨울 운전|겨울 도로|주차|EasyPark|전기차|충전|운전|버스|택시|공항|교통/.test(hd)) return "info";
     return "infolife";
   }
   function viewInfo(sub) {
     sub = sub || "info";
     var d = D().info;
     if (!d) return staticHead("LOCAL INFO", "추가 정보", "준비 중이에요");
-    var h = head("info");
-    if (d.notice || editing) h = h.replace(BACK, BACK + '<p class="info-notice">🔄 ' + E("info.notice", { plain: true, ph: "안내 문구" }) + "</p>");
+    var h = editing ? head("info") : staticHead("GUIDE", SUB_LABEL[sub], sub === "info" ? "운전 · 주차 · 충전 · 버스 · 택시" : "연휴 영업 · 마트 · 극야 · 긴급 연락처");
+    if (d.notice || editing) h += '<p class="info-notice">🔄 ' + E("info.notice", { plain: true, ph: "안내 문구" }) + "</p>";
     if (sub === "infolife") h += callout("info.warn");
+    if (sub === "info" && !editing) h += '<nav class="jump-chips" aria-label="바로가기">' + [["운전", "겨울 운전"], ["도로 사진", "겨울 도로"], ["주차", "주차"], ["충전", "충전"], ["버스", "버스"], ["택시", "택시"]].map(function (c) {
+      return '<button type="button" data-findh="' + esc(c[1]) + '">' + esc(c[0]) + "</button>";
+    }).join("") + "</nav>";
     (d.sections || []).forEach(function (x, i) { if (infoGroup(x && x.h) === sub) h += section("info.sections." + i); });
     if (editing && sub === "infolife") h += '<div class="ed-row">' + add("info.sections", "section", "섹션 추가") + "</div>";
-    if (sub === "infomove") h += '<section class="block"><h3 class="block-h">유용한 링크</h3>' + refs("info.links") + "</section>";
+    if (sub === "infolife") h += '<section class="block"><h3 class="block-h">유용한 링크</h3>' + refs("info.links") + "</section>";
     return h;
   }
 
@@ -1238,7 +1254,6 @@
     eat: viewEat,
     map: viewMap,
     info: function () { return viewInfo("info"); },
-    infomove: function () { return viewInfo("infomove"); },
     infolife: function () { return viewInfo("infolife"); }
   };
 
@@ -1256,7 +1271,7 @@
     var info = D().info;
     tabsEl.innerHTML = TABS.map(function (t) {
       var home = t.id === "home";
-      var badge = t.id === "info" && info && info.draft ? '<span class="tab-badge">작성 중</span>' : "";
+      var badge = t.id === "guide" && info && info.draft ? '<span class="tab-badge">작성 중</span>' : "";
       return '<a role="tab" href="#' + (t.subs ? t.subs[0] : t.id) + '" data-tab="' + t.id + '"' + (home ? ' class="tab-home"' : "") + ">" +
         (home ? HOME_IC : "") + esc(t.label) + badge + "</a>" + (home ? '<span class="tab-sep" aria-hidden="true"></span>' : "");
     }).join("");
@@ -1282,6 +1297,7 @@
       try { history.replaceState(null, "", "#home"); } catch (e) { /* 무시 */ }
       return "home";
     }
+    if (TAB_ALIAS[id]) { id = TAB_ALIAS[id]; try { history.replaceState(null, "", "#" + id); } catch (e) { /* 무시 */ } }
     return VIEWS[id] ? id : "home";
   }
   /* ---------- 접히는 상단 ----------
@@ -1449,6 +1465,8 @@
   var WX_LAST = null;
   function renderWx(body, place, at) {
     if (body) WX_LAST = { body: body, place: place, at: at };
+    var mw = document.getElementById("miniWx");
+    if (mw && WX_LAST && WX_LAST.body.wx) { var ms = symInfo(WX_LAST.body.wx.symbol); mw.textContent = " · " + Math.round(WX_LAST.body.wx.t) + "° " + ms.label; }
     var el = document.getElementById("wxNow");
     if (!el || !WX_LAST) return;
     body = WX_LAST.body; place = WX_LAST.place; at = WX_LAST.at;
@@ -1562,12 +1580,14 @@
   function render(scroll) {
     var id = current();
     document.body.setAttribute("data-tab", id);
+    var compact = id !== "home";
+    if (document.body.classList.contains("compact-top") !== compact) { document.body.classList.toggle("compact-top", compact); setTimeout(layoutTop, 0); }
     document.body.classList.toggle("editing", editing);
     renderHero();
     var slide = swipeDir ? " slide-" + swipeDir : "";
     swipeDir = null;
     if (bigMap) { try { bigMap.remove(); } catch (e) { /* 무시 */ } bigMap = null; }
-    app.innerHTML = '<div class="view view-' + id + slide + '">' + (id === "aurora" || id === "selfaurora" ? auroraSummary() : "") + subNav(id) + VIEWS[id]() + "</div>";
+    app.innerHTML = '<div class="view view-' + id + slide + '">' + (id === "aurora" || id === "selfaurora" ? '<div class="aur-top">' + auroraSummary() + subNav(id) + "</div>" : subNav(id)) + VIEWS[id]() + "</div>";
     renderWx();
     paintNights();
     var mf = document.getElementById("mapFold");
@@ -2602,7 +2622,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.a5";
+  var APP_VERSION = "2026-12-22.r2";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
