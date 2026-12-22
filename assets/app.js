@@ -1587,7 +1587,7 @@
     var slide = swipeDir ? " slide-" + swipeDir : "";
     swipeDir = null;
     if (bigMap) { try { bigMap.remove(); } catch (e) { /* 무시 */ } bigMap = null; }
-    app.innerHTML = '<div class="view view-' + id + slide + '">' + (id === "aurora" || id === "selfaurora" ? '<div class="aur-top">' + auroraSummary() + subNav(id) + "</div>" : subNav(id)) + VIEWS[id]() + "</div>";
+    app.innerHTML = '<div class="view view-' + id + slide + '">' + (id === "aurora" || id === "selfaurora" ? auroraSummary() : "") + subNav(id) + VIEWS[id]() + "</div>";
     renderWx();
     paintNights();
     var mf = document.getElementById("mapFold");
@@ -2622,7 +2622,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.r2";
+  var APP_VERSION = "2026-12-22.r3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
