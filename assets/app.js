@@ -2257,6 +2257,8 @@
   })) }, { id: "2026-12-24-car-ev", ops: [
     { insertSections: { p: "car.sections", afterH: "영업소 운영시간", items: DEFAULT.car.sections.filter(function (x) { return /^(12\/25 수령 동선|차량 앞 현장 체크|반납 · 배터리)/.test(x.h); }) } },
     { sectionSet: { p: "info.sections", h: "전기차 충전 (Peugeot e-3008 · CCS2)", key: "groups", value: DEFAULT.info.sections.filter(function (x) { return x.h === "전기차 충전 (Peugeot e-3008 · CCS2)"; })[0].groups } }
+  ]}, { id: "2026-12-24-holiday-groups", ops: [
+    { copyDefault: ["eat.holiday"] }
   ]}];
   function migrate(doc) {
     // 새로 생긴 큰 항목(예: 현지 정보)은 저장본에 없으면 기본값을 붙인다
@@ -2632,7 +2634,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-24.r2";
+  var APP_VERSION = "2026-12-24.r3";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();

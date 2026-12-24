@@ -568,15 +568,87 @@ window.TRIP = {
       ]
     },
     "holiday": {
-          "h": "연휴에 문 여는 곳 (✓ 2026-12-18 공식 확인)",
+      "h": "연휴에 문 여는 곳 (✓ 2026-12-18 공식 확인)",
+      "list": [
+        "**굵은 시간 = 2026 공식 확인 ✓ (12/18)** · 💬 회색 줄은 작년 기준이라 꼭 확인 · 주방은 보통 마감 1시간 전에 닫아요"
+      ],
+      "groups": [
+        {
+          "h": "12/25 (금) · 크리스마스",
           "list": [
-                "**12/25 (금 · 크리스마스)** — [Mathallen](map:Mathallen Tromsø) 15–21 ✓ · [Hard Rock Cafe](map:Hard Rock Cafe Tromsø) 14–21 ✓ · [Pincho Nation](map:Pincho Nation Tromsø) 15–23 ✓ · [Bjørk](map:Bjørk restaurant Tromsø) 15–21 ✓ · 정상 카페 [Fjellstua](map:Fjellstua Fjellheisen Tromsø) 09–23:30 ✓ · 작년 기준: [Full Steam](map) 11–22 · [Bread & Wine](map) 15–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–22 · [Pastafabrikken](map) · [McDonald's](map:McDonald's Storgata 70 Tromsø) · [Burger King Storgata](map:Burger King Storgata Tromsø) · [BurgerMan](map:BurgerMan Storgata 22 Tromsø) · [Kaffebønna](map:Kaffebønna Stortorget Tromsø) · ❌ [Clarion The Edge](map) 크리스마스 뷔페 **매진** ✓ · 휴무 ✓: Sumo Vervet · Skirri · Dragøy · RUDA · HAV · Egon Jekta · Smak · 마트는 [Coop Prix Myreng](map:Coop Prix Myreng Tromsø) · [Coop Prix Strandkanten](map:Coop Prix Strandkanten Nord Tromsø)만 09–23 ✓",
-                "**12/26 (토 · 박싱데이)** — 다시 문 여는 곳이 많은 날 · [Skirri](map) 14–22 ✓ · [Dragøy Kystens Mathus](map) 12–18 ✓ · [Mathallen](map:Mathallen Tromsø) 15–21 ✓ · [Egon Jekta](map:Egon Jekta Tromsø) 12–22 ✓ · [Hard Rock Cafe](map:Hard Rock Cafe Tromsø) 14–21 ✓ · [Pincho Nation](map:Pincho Nation Tromsø) 12–22:15 ✓ · [OHMA](map:OHMA Tromsø) 19–03 ✓ · 작년 기준: [Arctandria](map) 16–22 · [Skarven Grill](map) 15:30–22 / Pub 11–01 · [Full Steam](map) 11–22 · [Bread & Wine](map) 15–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–22 · [Egon Sentrum](map) 11–24 · [Helmersen](map) 10–23:30 · [Backstube](map)(베이커리) 09–16 · Sumo 휴무 ✓",
-                "**12/27 (일)** — [Sumo Vervet](map) 13–22 ✓ · [Skirri](map) 14–22 ✓ · [Dragøy Kystens Mathus](map) 12–18 ✓ · [HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) 12–19 ✓ · [Mathallen](map:Mathallen Tromsø) 15–21 ✓ · [Egon Jekta](map:Egon Jekta Tromsø) 12–22 ✓ · [RUDA](map:Ruda mat og vin Tromsø) (평소 일요일 16–22 예상) · 작년 기준: [Bread & Wine](map) 13–22 · [Pastafabrikken](map) 14–22 · [Walter & Leonard](map) 15–22 · [Suvi](map) 15–21 · [Ølhallen](map) 13시~ · [Burgr](map) · [Yonas](map) · [Casa Inferno](map) · [Egon Sentrum](map) · 카페 [Smørtorget](map) · [Kaffebønna](map) · [Svermeri](map)",
-                "**12/31 (목 · 새해 전야)** — [Clarion The Edge](map) 새해 전야 뷔페 **2부제 17–19 / 20–22 · 성인 695 · 어린이 295 NOK** ✓ (3코스 디너쇼 895 NOK는 매진) · [Hildr](map) 1부 17시 / 2부 20시 · 3코스 2,500 NOK ✓ · [Suvi](map) 18시 4코스 1,599 / 21시 5코스 2,500 NOK ✓ · [Skirri](map) 16–22 ✓ · [Dragøy Kystens Mathus](map) 10–18 ✓ · [Egon Jekta](map:Egon Jekta Tromsø) 10–22 ✓ · [Hard Rock Cafe](map:Hard Rock Cafe Tromsø) 14–01 (주방 21시 마감) ✓ · [Pincho Nation](map:Pincho Nation Tromsø) 15–22 ✓ · [HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) 12–20 ✓ · [OHMA](map:OHMA Tromsø) 19–03 ✓ · 정상 카페 [Fjellstua](map:Fjellstua Fjellheisen Tromsø) 09–23:30 ✓ · 작년 기준: [Full Steam](map) 11–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–18 · 휴무 · 만석 ✓: Sumo Vervet 휴무 · Mathallen 4코스 만석",
-                "**1/1 (금 · 새해)** — [Sumo Vervet](map) 15–22 ✓ · [Egon Jekta](map:Egon Jekta Tromsø) 12–22 ✓ · [Hard Rock Cafe](map:Hard Rock Cafe Tromsø) 12–21 ✓ · [HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) 12–19 ✓ · 정상 카페 [Fjellstua](map:Fjellstua Fjellheisen Tromsø) 09–23:30 ✓ · 휴무 ✓: Mathallen · Skirri · Dragøy · RUDA",
-                "⚠️ **✓ = 2026년 공식 확인 (12/18)** · '작년 기준'은 지역 신문 Nordlys 작년 목록 (피클 정리 · 2026 공지 미확인 — Full Steam · Casa Inferno · Yonas · Pastafabrikken · Arctandria · Skarven · Egon Sentrum · Helmersen · Backstube · Peppes · Burger King Langnes · Shin Sushi · Bread & Wine은 연말 예약만 받는 중) — 가기 전 · 예약할 때 꼭 확인 · 주방은 보통 마감 1시간 전에 닫아요", "작년엔 **1월까지 쉰 곳**: Smak · Emmas · Bryggejentene 등 (2024 기준) — 아래 목록의 이 식당들은 연말에 못 갈 수 있어요 (Mathallen은 올해 12/25–30 영업 ✓)"
+            "[Mathallen](map:Mathallen Tromsø) **15–21**",
+            "[Hard Rock Cafe](map:Hard Rock Cafe Tromsø) **14–21**",
+            "[Pincho Nation](map:Pincho Nation Tromsø) **15–23**",
+            "[Bjørk](map:Bjørk restaurant Tromsø) **15–21**",
+            "[Fjellstua](map:Fjellstua Fjellheisen Tromsø) (카페) **09–23:30**",
+            "🛒 마트는 [Coop Prix Myreng](map:Coop Prix Myreng Tromsø) · [Coop Prix Strandkanten](map:Coop Prix Strandkanten Nord Tromsø)만 **09–23** ✓",
+            "💬 작년 기준 (2026 미확인): [Full Steam](map) 11–22 · [Bread & Wine](map) 15–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–22 · [Pastafabrikken](map) · [McDonald's](map:McDonald's Storgata 70 Tromsø) · [Burger King Storgata](map:Burger King Storgata Tromsø) · [BurgerMan](map:BurgerMan Storgata 22 Tromsø) · [Kaffebønna](map:Kaffebønna Stortorget Tromsø)",
+            "❌ 휴무 ✓: Sumo Vervet · Skirri · Dragøy · RUDA · HAV · Egon Jekta · Smak · [Clarion The Edge](map) 크리스마스 뷔페는 **매진** ✓"
           ]
+        },
+        {
+          "h": "12/26 (토) · 박싱데이 — 다시 여는 곳 많음",
+          "list": [
+            "[Skirri](map) **14–22**",
+            "[Dragøy Kystens Mathus](map) **12–18**",
+            "[Mathallen](map:Mathallen Tromsø) **15–21**",
+            "[Egon Jekta](map:Egon Jekta Tromsø) **12–22**",
+            "[Hard Rock Cafe](map:Hard Rock Cafe Tromsø) **14–21**",
+            "[Pincho Nation](map:Pincho Nation Tromsø) **12–22:15**",
+            "[OHMA](map:OHMA Tromsø) **19–03**",
+            "💬 작년 기준 (2026 미확인): [Arctandria](map) 16–22 · [Skarven Grill](map) 15:30–22 / Pub 11–01 · [Full Steam](map) 11–22 · [Bread & Wine](map) 15–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–22 · [Egon Sentrum](map) 11–24 · [Helmersen](map) 10–23:30 · [Backstube](map)(베이커리) 09–16",
+            "❌ 휴무 ✓: Sumo"
+          ]
+        },
+        {
+          "h": "12/27 (일)",
+          "list": [
+            "[Sumo Vervet](map) **13–22**",
+            "[Skirri](map) **14–22**",
+            "[Dragøy Kystens Mathus](map) **12–18**",
+            "[HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) **12–19**",
+            "[Mathallen](map:Mathallen Tromsø) **15–21**",
+            "[Egon Jekta](map:Egon Jekta Tromsø) **12–22**",
+            "[RUDA](map:Ruda mat og vin Tromsø) — 평소 일요일 16–22 예상 (공지 없음)",
+            "💬 작년 기준 (2026 미확인): [Bread & Wine](map) 13–22 · [Pastafabrikken](map) 14–22 · [Walter & Leonard](map) 15–22 · [Suvi](map) 15–21 · [Ølhallen](map) 13시~ · [Burgr](map) · [Yonas](map) · [Casa Inferno](map) · [Egon Sentrum](map) · 카페 [Smørtorget](map) · [Kaffebønna](map) · [Svermeri](map)"
+          ]
+        },
+        {
+          "h": "12/31 (목) · 새해 전야",
+          "list": [
+            "[Skirri](map) **16–22**",
+            "[Dragøy Kystens Mathus](map) **10–18**",
+            "[Egon Jekta](map:Egon Jekta Tromsø) **10–22**",
+            "[Hard Rock Cafe](map:Hard Rock Cafe Tromsø) **14–01 (주방 21시 마감)**",
+            "[Pincho Nation](map:Pincho Nation Tromsø) **15–22**",
+            "[HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) **12–20**",
+            "[OHMA](map:OHMA Tromsø) **19–03**",
+            "[Fjellstua](map:Fjellstua Fjellheisen Tromsø) (카페) **09–23:30**",
+            "🥂 특별 디너 ✓: [Clarion The Edge](map) 뷔페 **2부제 17–19 / 20–22** · 성인 695 · 어린이 295 NOK (3코스 디너쇼 895 NOK는 매진)",
+            "🥂 [Hildr](map) 1부 17시 / 2부 20시 · 3코스 **2,500 NOK** ✓ · [Suvi](map) 18시 4코스 **1,599** / 21시 5코스 **2,500 NOK** ✓",
+            "💬 작년 기준 (2026 미확인): [Full Steam](map) 11–22 · [Casa Inferno](map) 16–22 · [Yonas](map) 11–18",
+            "❌ 휴무 · 만석 ✓: Sumo Vervet 휴무 · Mathallen 4코스 만석"
+          ]
+        },
+        {
+          "h": "1/1 (금) · 새해",
+          "list": [
+            "[Sumo Vervet](map) **15–22**",
+            "[Egon Jekta](map:Egon Jekta Tromsø) **12–22**",
+            "[Hard Rock Cafe](map:Hard Rock Cafe Tromsø) **12–21**",
+            "[HAV Sushi & Ramen](map:HAV Sushi Ramen Tromsø) **12–19**",
+            "[Fjellstua](map:Fjellstua Fjellheisen Tromsø) (카페) **09–23:30**",
+            "❌ 휴무 ✓: Mathallen · Skirri · Dragøy · RUDA"
+          ]
+        },
+        {
+          "h": "참고",
+          "list": [
+            "'작년 기준'은 지역 신문 Nordlys 작년 목록 (피클 정리 · 2026 공지 미확인 — Full Steam · Casa Inferno · Yonas · Pastafabrikken · Arctandria · Skarven · Egon Sentrum · Helmersen · Backstube · Peppes · Burger King Langnes · Shin Sushi · Bread & Wine은 연말 예약만 받는 중) — 가기 전 · 예약할 때 꼭 확인",
+            "작년엔 **1월까지 쉰 곳**: Smak · Emmas · Bryggejentene 등 (2024 기준) — 아래 목록의 이 식당들은 연말에 못 갈 수 있어요 (Mathallen은 올해 12/25–30 영업 ✓)"
+          ]
+        }
+      ]
     },
     "groups": [
       {
