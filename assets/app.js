@@ -542,7 +542,7 @@
         var p = "checklist." + i;
         if (editing) return '<li><div class="check-ed"><input type="checkbox" disabled><span>' + E(p + ".text", { plain: true }) + "</span>" + del(p) + "</div></li>";
         return '<li><label><input type="checkbox" data-id="' + esc(c.id) + '"' + (done[c.id] ? " checked" : "") + ">" +
-          "<span>" + esc(c.text) + (c.link ? ' <a href="' + esc(c.link) + '" target="_blank" rel="noopener">링크 ↗</a>' : "") + "</span></label></li>";
+          "<span>" + md(c.text) + (c.link ? ' <a href="' + esc(c.link) + '" target="_blank" rel="noopener">링크 ↗</a>' : "") + "</span></label></li>";
       }).join("") + "</ul>" + add("checklist", "check", "할 일 추가") +
       packList(done) +
       '<p class="note">체크 표시는 이 기기에만 저장돼요.</p></section>';
@@ -2247,7 +2247,14 @@
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "embed", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].embed } }
   ]}, { id: "2026-12-18-aurora-pickle", ops: [
     { sectionSet: { p: "aurora.sections", h: "오로라 헌팅 이동 경로 (편도)", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "오로라 헌팅 이동 경로 (편도)"; })[0].list } }
-  ]}];
+  ]}, { id: "2026-12-24-final-check-b", ops: [
+    { copyDefault: ["days.1.items", "days.1.folds", "eat.holiday", "car.facts"] },
+    { listItemFromDefault: { p: "checklist", id: "flight" } },
+    { listItemFromDefault: { p: "checklist", id: "hertz1225" } }
+  ].concat(["영업소 운영시간", "유의사항"].map(function (h) {
+    var src = (DEFAULT.car.sections || []).filter(function (x) { return x.h === h; })[0];
+    return { sectionSet: { p: "car.sections", h: h, key: "list", value: src.list } };
+  })) }];
   function migrate(doc) {
     // 새로 생긴 큰 항목(예: 현지 정보)은 저장본에 없으면 기본값을 붙인다
     Object.keys(DEFAULT).forEach(function (k) { if (k !== "_patches" && !(k in doc)) doc[k] = clone(DEFAULT[k]); });
@@ -2622,7 +2629,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-22.r9";
+  var APP_VERSION = "2026-12-24.r1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
