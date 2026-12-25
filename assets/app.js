@@ -2259,6 +2259,10 @@
     { sectionSet: { p: "info.sections", h: "전기차 충전 (Peugeot e-3008 · CCS2)", key: "groups", value: DEFAULT.info.sections.filter(function (x) { return x.h === "전기차 충전 (Peugeot e-3008 · CCS2)"; })[0].groups } }
   ]}, { id: "2026-12-24-holiday-groups", ops: [
     { copyDefault: ["eat.holiday"] }
+  ]}, { id: "2026-12-25-aurora-included", ops: [
+    { sectionSet: { p: "aurora.sections", h: "포함 사항", key: "groups", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "포함 사항"; })[0].groups } },
+    { sectionSet: { p: "aurora.sections", h: "하차", key: "list", value: DEFAULT.aurora.sections.filter(function (x) { return x.h === "하차"; })[0].list } },
+    { insertSections: { p: "aurora.sections", afterH: "하차", items: DEFAULT.aurora.sections.filter(function (x) { return x.h === "옷차림 · 당일 준비"; }) } }
   ]}];
   function migrate(doc) {
     // 새로 생긴 큰 항목(예: 현지 정보)은 저장본에 없으면 기본값을 붙인다
@@ -2634,7 +2638,7 @@
   });
 
   /* ---------- 진단 창: 맨 아래 "Tromsø 2026" 을 5번 연속 누르면 ---------- */
-  var APP_VERSION = "2026-12-24.r3";
+  var APP_VERSION = "2026-12-25.r1";
   var brandTaps = [];
   document.getElementById("footBrand").addEventListener("click", function () {
     var now = Date.now();
